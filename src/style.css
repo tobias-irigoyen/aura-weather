@@ -12,11 +12,14 @@
  --ultra-dark-grey: #595C5E;
  --light-grey: #D9DDE0;
  --light-blue: #ABD6FF;
+ --ultra-light-blue: #D9DDE0;
  --dark-red: #B31B25;
- --dark-blue: #00448d;
+ --dark-blue: #0058BA;
+ --ultra-dark-blue: #003674;
  --light-red: rgba(179, 27, 37, .5);
  --yellow: #FBBF24;
  --orange: #F59E0B;
+
 }
 
 body {

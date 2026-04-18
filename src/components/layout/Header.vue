@@ -1,6 +1,6 @@
 <template>
   <header class="bg-[#FBFBFC]">
-    <nav class="container mx-auto text-white relative z-50">
+    <nav class="container px-4 mx-auto text-white relative z-50">
       <!-- Top bar -->
       <div class="menu-container flex items-center justify-between px-4 py-3">
         <!-- Logo -->
