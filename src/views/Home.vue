@@ -1,10 +1,11 @@
 <template>
-  <div>
-    <h1>Home</h1>
-  </div>
+  <main>
+    <HeroText />
+  </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
+  import HeroText from '../components/common/HeroText.vue';
 </script>
 
 <style scoped>

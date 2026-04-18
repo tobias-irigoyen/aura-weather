@@ -5,12 +5,20 @@
  --secondary-color: #64B5F6;
  --tertiary-color: #A758B1;
  --neutral-color: #F8FAFC;
+ --light-bg: #FFFFFF;
+ --dark-bg: #55555571;
  --white: #FFFFFF;
  --dark-grey: #747779;
+ --ultra-dark-grey: #595C5E;
  --light-grey: #D9DDE0;
  --light-blue: #ABD6FF;
  --dark-red: #B31B25;
+ --dark-blue: #00448d;
  --light-red: rgba(179, 27, 37, .5);
  --yellow: #FBBF24;
  --orange: #F59E0B;
+}
+
+body {
+    background-color: var(--white);
 }
