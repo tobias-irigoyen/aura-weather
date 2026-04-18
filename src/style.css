@@ -14,6 +14,7 @@
  --light-blue: #ABD6FF;
  --ultra-light-blue: #D9DDE0;
  --dark-red: #B31B25;
+ --mid-blue: #004B75;
  --dark-blue: #0058BA;
  --ultra-dark-blue: #003674;
  --light-red: rgba(179, 27, 37, .5);
@@ -24,4 +25,12 @@
 
 body {
     background-color: var(--white);
+    font-family: "Manrope", sans-serif;
+}
+
+
+/* Utils */
+
+.--hovered-btn {
+  @apply pb-1 border-b-3 border-transparent hover:!border-b-3 hover:!border-[var(--dark-blue)] text-[var(--dark-blue)] cursor-pointer 
 }

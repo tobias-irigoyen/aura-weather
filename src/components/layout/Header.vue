@@ -1,6 +1,6 @@
 <template>
   <header class="bg-[#FBFBFC]">
-    <nav class="container px-4 mx-auto text-white relative z-50">
+    <nav class="container mx-auto text-white relative z-50">
       <!-- Top bar -->
       <div class="menu-container flex items-center justify-between px-4 py-3">
         <!-- Logo -->
@@ -12,8 +12,8 @@
         <ul class="hidden md:flex gap-8">
           <li v-for="link in links" :key="link">
             <router-link
-              active-class="border-b-3 border-[var(--primary-color)] pb-1 text-[var(--primary-color)] font-semibold"
-              class="text-[var(--dark-grey)] hover:text-[var(--dark-blue)] hover:border-b-3 hover:border-[var(--primary-color)] hover:pb-1"
+              active-class="!border-b-3 !border-[var(--dark-blue)] pb-1 text-[var(--primary-color)] font-semibold"
+              class="--hovered-btn text-[var(--dark-grey)]"
               :to="{ name: link.toLowerCase() }"
               >{{ link }}</router-link
             >

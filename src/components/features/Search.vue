@@ -1,5 +1,5 @@
 <template>
-    <form @submit.prevent="handleSearch">
+    <form class="mb-[100px]" @submit.prevent="handleSearch">
         <div class="flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full py-[8px] px-[18px] flex items-center gap-3 max-w-[768px] mx-auto mt-[32px]">
             <i class="pi pi-search text-[var(--primary-color)]"></i>
             <input ref="searchInput" class="mr-auto w-full py-[14px] px-[16px] focus:outline-0" type="text" placeholder="Search for a city..." />
