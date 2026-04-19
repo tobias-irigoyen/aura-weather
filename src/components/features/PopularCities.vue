@@ -31,7 +31,7 @@
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">{{ dubaiWeather?.city }}</h3>
             <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi pi-sun mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>{{ dubaiWeather?.current.temperature }}°</span
+              ><i class="pi mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>{{ dubaiWeather?.current.temperature }}°</span
             >
           </div>
         </div>
@@ -40,7 +40,7 @@
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">{{ kyotoWeather?.city }}</h3>
             <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi pi-sun mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>{{ kyotoWeather?.current.temperature }}°</span
+              ><i class="pi mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>{{ kyotoWeather?.current.temperature }}°</span
             >
           </div>
         </div>
@@ -55,7 +55,7 @@
                 {{ londonWeather?.city }}
               </h3>
               <p class="text-white text-[.875rem]">
-                {{ getWeatherLabel(londonWeather.current.weatherCode) }}
+                <i class="pi mr-1" :class="getWeatherIcon(londonWeather?.current.weatherCode)"></i>{{ getWeatherLabel(londonWeather?.current.weatherCode) }}
               </p>
             </div>
             <span class="text-[3.5rem] text-white font-bold">{{ londonWeather?.current.temperature }}°</span>
