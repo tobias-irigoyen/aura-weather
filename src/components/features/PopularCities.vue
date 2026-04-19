@@ -10,16 +10,16 @@
           <div>
             <span
               class="text-white text-[.875rem] uppercase mb-0 tracking-[2px]"
-              >Europe</span
+              >{{ parisWeather?.country }}</span
             >
             <h3 class="text-white font-bold text-[2.25rem] leading-none">
-              Paris
+              {{ parisWeather?.city }}
             </h3>
             <p class="text-white text-[.875rem]">
-              Light rain throughout the evening
+                {{ getWeatherLabel(parisWeather?.current.weatherCode) }}
             </p>
           </div>
-          <span class="text-[3.5rem] text-white font-bold">14°</span>
+          <span class="text-[3.5rem] text-white font-bold">{{ parisWeather?.current.temperature }}°</span>
         </div>
       </div>
     </div>
@@ -29,19 +29,18 @@
         <div class="h-[92px] rounded-full overflow-hidden relative">
           <img :src="dubaiImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
-            <h3 class="text-white text-[1.5rem] font-bold">Dubai</h3>
+            <h3 class="text-white text-[1.5rem] font-bold">{{ dubaiWeather?.city }}</h3>
             <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi pi-sun mr-1"></i>32°</span
+              ><i class="pi pi-sun mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>{{ dubaiWeather?.current.temperature }}°</span
             >
           </div>
         </div>
-
         <div class="h-[92px] rounded-full overflow-hidden relative">
           <img :src="kyotoImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
-            <h3 class="text-white text-[1.5rem] font-bold">Kyoto</h3>
+            <h3 class="text-white text-[1.5rem] font-bold">{{ kyotoWeather?.city }}</h3>
             <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi pi-cloud mr-1"></i>21°</span
+              ><i class="pi pi-sun mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>{{ kyotoWeather?.current.temperature }}°</span
             >
           </div>
         </div>
@@ -53,13 +52,13 @@
           <div class="flex justify-between items-center w-full">
             <div>
               <h3 class="text-white font-bold text-[2.25rem] leading-none">
-                London
+                {{ londonWeather?.city }}
               </h3>
               <p class="text-white text-[.875rem]">
-                Broken clouds & cool breeze
+                {{ getWeatherLabel(londonWeather.current.weatherCode) }}
               </p>
             </div>
-            <span class="text-[3.5rem] text-white font-bold">11°</span>
+            <span class="text-[3.5rem] text-white font-bold">{{ londonWeather?.current.temperature }}°</span>
           </div>
         </div>
       </div>
@@ -72,6 +71,30 @@ import parisImg from "/popular-cities/paris.jpg";
 import dubaiImg from "/popular-cities/dubai.jpg";
 import londonImg from "/popular-cities/london.jpg";
 import kyotoImg from "/popular-cities/kyoto.jpg";
+import { onMounted, ref } from "vue";
+import { getCityWeather, getWeatherIcon, getWeatherLabel  } from "../../services/getWeather";
+
+const parisWeather = ref<any>(null);
+const dubaiWeather = ref<any>(null);
+const kyotoWeather = ref<any>(null);
+const londonWeather = ref<any>(null);
+
+
+
+
+onMounted(async () => {
+  const [paris, dubai, kyoto, london] = await Promise.all([
+    getCityWeather("Paris"),
+    getCityWeather("Dubai"),
+    getCityWeather("Kyoto"),
+    getCityWeather("London"),
+  ]);
+
+  parisWeather.value = paris;
+  dubaiWeather.value = dubai;
+  kyotoWeather.value = kyoto;
+  londonWeather.value = london;
+});
 </script>
 
 <style scoped></style>
