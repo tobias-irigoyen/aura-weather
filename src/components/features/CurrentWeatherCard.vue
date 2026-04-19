@@ -1,7 +1,38 @@
 <template> 
+    <article class="bg-[linear-gradient(to_right,_#0058BA_60%,_#6C9FFF_100%)] w-full rounded-[40px] px-10 py-8 flex justify-between items-center">
+        <div class="flex flex-col gap-4">
+            <header class="flex flex-start items-center gap-4">
+                <h2 class="font-black text-[3rem] text-white">{{ city }}</h2>
+                <div class="rounded-full bg-[rgba(171_214_255_/_0.6)] w-[50px] h-[50px] flex items-center justify-center">
+                    <i v-if="isFavorite" class="pi pi-heart-fill text-white text-[2rem]"></i>
+                    <i v-else class="pi pi-heart text-white text-[2rem]"></i>
+                </div>
+            </header>
+            <span class="font-[1.125rem] text-white mb-auto">{{ date }}</span>
+            <div class="text-[var(--dark-blue)] rounded-full bg-[var(--light-blue)] px-5 py-1 mt-6 max-w-max uppercase tracking-[1px] font-semibold">{{ weatherLabel }}</div>
+        </div>
+        <div class="flex justify-center items-center">
+            <span class="text-[10rem] text-white font-bold">{{ temperature }}°</span>
+            <i class="pi mr-1 text-white text-[5rem]" :class="weatherIcon"></i>
+        </div>
+    </article>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+
+const isFavorite = ref(false);
+
+defineProps({
+  city: String,
+  temperature: Number,
+  weatherCode: Number,
+  date: String,
+  weatherLabel: String,
+  weatherIcon: String,
+});
+
+
 </script>
 
 <style scoped>

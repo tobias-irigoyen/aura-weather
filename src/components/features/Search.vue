@@ -1,5 +1,5 @@
 <template>
-  <form class="mb-[100px]" @submit.prevent="handleSearch">
+  <form class="mb-[50px]" @submit.prevent="handleSearch">
     <div
       class="flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full py-[8px] px-[18px] gap-3 max-w-[768px] mx-auto mt-[32px]"
     >
@@ -24,22 +24,19 @@
   <div v-if="loading">
     <i class="pi pi-spin pi-spinner text-2xl"></i>
   </div>
-
-  <div v-else-if="weather">
-    <h1>{{ formatDate(new Date()) }}</h1>
-    <h2>{{ weather.city }}</h2>
-    <i :class="getWeatherIcon(weather.current.weatherCode)"></i>
-    <p>{{ weather.current.temperature }}°</p>
-  </div>
+  
+  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" />
 
   <div v-else-if="error">
     <p>{{ error }}</p>
   </div>
+  
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { getCityWeather, getWeatherIcon } from "../../services/getWeather";
+import { getCityWeather, getWeatherIcon, getWeatherLabel } from "../../services/getWeather";
+import CurrentWeatherCard from './CurrentWeatherCard.vue';
 
 const searchInput = ref<HTMLInputElement | null>(null);
 const weather = ref<any>(null);
