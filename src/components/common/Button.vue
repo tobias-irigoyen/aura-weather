@@ -7,7 +7,7 @@
 defineProps<{
     isLink?: boolean;
     content: string;
-    href: string;
+    href?: string;
     action?: Function
 }>();
 </script>

@@ -52,5 +52,8 @@ export const useRecentSearchesStore = defineStore("recentSearches", {
       // Limpiar todas las búsquedas
       this.searches = [];
     },
+    removeHistoryCard(index: number) {
+      this.searches.splice(index, 1);
+    }
   },
 });
