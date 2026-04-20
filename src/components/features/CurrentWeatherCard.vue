@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-4">
       <header class="flex flex-start items-center gap-4">
         <div class="flex flex-col items-start justify-start">
-          <h2 class="text-[1.5rem] text-white">{{ country }}</h2>
+          <h2 v-if="country != 'Unknown'" class="text-[1.5rem] text-white">{{ country }}</h2>
           <h3 class="font-black text-[3rem] text-white">{{ city }}</h3>
         </div>
         <div
@@ -34,12 +34,12 @@
         <i class="pi mr-1 text-white text-[5rem]" :class="weatherIcon"></i>
       </div>
       <router-link 
-        v-if="slug"
+        v-if="slug && showDetailsButton"
         :to="`/${slug}`"
-        class="bg-white text-[var(--dark-blue)] px-6 py-3 rounded-full uppercase font-semibold text-[14px] hover:bg-[var(--light-blue)] transition-colors"
+        class="text-white px-6 py-3 rounded-full font-semibold text-[14px] hover:bg-white hover:text-[var(--dark-blue)] transition-colors flex items-center gap-2 border border-white border-2 cursor-pointer"
         @click="handleViewDetails"
       >
-        View Details
+      View Details
       </router-link>
     </div>
   </article>
@@ -59,6 +59,8 @@ const props = defineProps<{
   weatherLabel: string;
   weatherIcon: string;
   slug?: string;
+  showDetailsButton?: boolean;
+  loading?: boolean;
 }>();
 
 const favoritesStore = useFavoritesStore();
@@ -76,19 +78,41 @@ const toggleFavorite = () => {
   favoritesStore.toggleFavorite(props.city);
 };
 
-// Guardar datos en el store antes de navegar
-const handleViewDetails = () => {
+// Guardar datos en el store y cargar pronóstico antes de navegar
+const handleViewDetails = async () => {
   if (props.slug) {
-    const weatherData = {
-      city: props.city,
-      country: props.country,
-      temperature: props.temperature,
-      weatherCode: props.weatherCode,
-      weatherLabel: props.weatherLabel,
-      weatherIcon: props.weatherIcon,
-      slug: props.slug,
-    };
-    weatherDataStore.setCurrentWeather(weatherData);
+    try {
+      // Establecer estado de loading global
+      weatherDataStore.setLoading(true);
+      
+      const weatherData = {
+        city: props.city,
+        country: props.country,
+        temperature: props.temperature,
+        weatherCode: props.weatherCode,
+        weatherLabel: props.weatherLabel,
+        weatherIcon: props.weatherIcon,
+        slug: props.slug,
+      };
+      
+      // Guardar datos actuales
+      weatherDataStore.setCurrentWeather(weatherData);
+      
+      // Cargar datos completos del clima (incluyendo pronóstico)
+      const { getCityWeather } = await import('../../services/getWeather');
+      const result = await getCityWeather(props.city);
+      
+      // Guardar datos completos en el store
+      weatherDataStore.setFullWeatherData(result);
+      
+    } catch (error) {
+      console.error('Error loading weather data:', error);
+    } finally {
+      // Limpiar estado de loading después de un breve retraso
+      setTimeout(() => {
+        weatherDataStore.setLoading(false);
+      }, 500);
+    }
   }
 };
 </script>

@@ -21,18 +21,34 @@
     </div>
   </form>
 
-  <div v-if="loading">
-    <i class="pi pi-spin pi-spinner text-4xl text-[var(--primary-color)] mx-auto"></i>
-  </div>
-
-  <div v-else-if="error">
+  <div v-if="error">
     <p>{{ error }}</p>
   </div>
   
-  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :slug="citySlug" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" :country="weather.country" />
+  <div v-else-if="loading">
+    <!-- Mostrar skeleton durante la carga inicial -->
+    <SkeletonWeatherCard />
+  </div>
   
+  <div v-else-if="weather" class="mb-[50px]">
+    <!-- Mostrar skeleton mientras se carga el pronóstico -->
+    <SkeletonWeatherCard v-if="weatherDataStore.loadingState" />
+    <!-- Mostrar CurrentWeatherCard solo cuando el pronóstico está listo -->
+    <CurrentWeatherCard 
+      v-else 
+      :slug="citySlug" 
+      :city="weather.city" 
+      :temperature="weather.current.temperature" 
+      :weatherLabel="getWeatherLabel(weather.current.weatherCode)" 
+      :weatherIcon="getWeatherIcon(weather.current.weatherCode)" 
+      :weatherCode="weather.current.weatherCode" 
+      :date="formatDate(new Date())" 
+      :country="weather.country" 
+      :show-details-button="true" 
+      :loading="weatherDataStore.loadingState"
+    />
+  </div>
   <RecentSearches v-if="recentStore.searches.length" @city-selected="handleSearchFromHistory" />
-
   
 </template>
 
@@ -40,6 +56,7 @@
 import { ref } from "vue";
 import { getCityWeather, getWeatherIcon, getWeatherLabel } from "../../services/getWeather";
 import CurrentWeatherCard from "./CurrentWeatherCard.vue";
+import SkeletonWeatherCard from "./SkeletonWeatherCard.vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
 import { useWeatherDataStore } from "../../stores/useWeatherDataStore";
 import RecentSearches from "./RecentSearches.vue";
@@ -52,6 +69,7 @@ const weather = ref<any>(null);
 const loading = ref(false);
 const error = ref("");
 const citySlug = ref("null");
+
 const toSlug = (value: string) => {
   return value
     .trim()
@@ -81,6 +99,7 @@ const handleSearch = async () => {
       slug: citySlug.value,
     };
     weatherDataStore.setCurrentWeather(weatherData);
+    weatherDataStore.setFullWeatherData(result);
     
     if(searchInput.value?.value != null) {
       searchInput.value.value = "";
@@ -114,6 +133,7 @@ const handleSearchFromHistory = async (city: string) => {
       slug: citySlug.value,
     };
     weatherDataStore.setCurrentWeather(weatherData);
+    weatherDataStore.setFullWeatherData(result);
 
   } catch {
     weather.value = null;

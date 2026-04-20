@@ -100,16 +100,34 @@ export const getCityWeather = async (
   };
 };
 
-// 🔹 3. Mapear códigos de clima → iconos (PrimeIcons)
+// 3. Mapear códigos de clima → iconos (PrimeIcons)
 export const getWeatherIcon = (code: number): string => {
-  if (code === 0) return "pi pi-sun";           // despejado
-  if (code <= 3) return "pi pi-cloud";          // nublado
-  if (code < 70) return "pi pi-cloud-rain";     // lluvia
-  if (code < 80) return "pi pi-snowflake";      // nieve
-  return "pi pi-bolt";                          // tormenta
+  // Manejar caso de código inválido o undefined
+  if (code === undefined || code === null) {
+    console.warn('Weather code is undefined or null, using default icon');
+    return "pi pi-question";
+  }
+  
+  // Códigos WMO (World Meteorological Organization)
+  if (code === 0) return "pi pi-sun";                    // Clear sky
+  if (code === 1) return "pi pi-cloud";                  // Mainly clear
+  if (code === 2) return "pi pi-cloud";                  // Partly cloudy
+  if (code === 3) return "pi pi-cloud";                  // Overcast
+  if (code >= 45 && code <= 48) return "pi pi-cloud-rain"; // Fog and rime fog
+  if (code >= 51 && code <= 55) return "pi pi-cloud-drizzle"; // Drizzle
+  if (code >= 56 && code <= 67) return "pi pi-cloud-rain";   // Freezing Drizzle and Rain
+  if (code >= 71 && code <= 77) return "pi pi-cloud-snow";   // Snow fall
+  if (code >= 80 && code <= 82) return "pi pi-cloud-rain";   // Rain showers
+  if (code >= 85 && code <= 86) return "pi pi-cloud-rain";   // Snow showers slight and heavy
+  if (code === 95) return "pi pi-bolt";                  // Thunderstorm
+  if (code >= 96 && code <= 99) return "pi pi-bolt";       // Thunderstorm with hail
+  
+  // Fallback para códigos no manejados
+  console.warn(`Unhandled weather code: ${code}, using default icon`);
+  return "pi pi-cloud";
 };
 
-// 🔹 4. (Opcional) Texto descriptivo del clima
+// 4. (Opcional) Texto descriptivo del clima
 export const getWeatherLabel = (code: number): string => {
   if (code === 0) return "Sunny";
   if (code <= 3) return "Cloudy";

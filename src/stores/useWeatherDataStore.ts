@@ -15,6 +15,8 @@ export const useWeatherDataStore = defineStore('weatherData', {
   state: () => ({
     currentWeather: null as WeatherData | null,
     weatherCache: {} as Record<string, WeatherData>,
+    loadingState: false as boolean,
+    fullWeatherData: null as any,
   }),
 
   actions: {
@@ -36,6 +38,19 @@ export const useWeatherDataStore = defineStore('weatherData', {
 
     clearCurrentWeather() {
       this.currentWeather = null;
+    },
+
+    setLoading(isLoading: boolean) {
+      // Este método se usará para manejar el estado de loading global
+      if (!this.loadingState) {
+        this.loadingState = false;
+      }
+      this.loadingState = isLoading;
+    },
+
+    setFullWeatherData(fullData: any) {
+      // Guardar datos completos del clima (incluyendo pronóstico)
+      this.fullWeatherData = fullData;
     }
-  }
+  },
 });

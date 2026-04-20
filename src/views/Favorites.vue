@@ -6,11 +6,8 @@
       Your curated list of atmospheric observers. Monitor the pulse of the world
       from your most loved locations.
     </p>
-
-    <div v-if="loading" class="mt-6 mx-auto">
-      <i
-        class="pi pi-spin pi-spinner text-4xl text-[var(--primary-color)] mx-auto"
-      ></i>
+    <div v-if="loading" class="flex justify-center items-center mx-auto mt-20">
+      <Loader />
     </div>
     <div
       class="flex flex-wrap justify-start items-stretch w-full gap-10 mt-8"
@@ -48,6 +45,7 @@ import { ref, onMounted } from "vue";
 import FavoriteCard from "../components/features/FavoriteCard.vue";
 import { useFavoritesStore } from "../stores/useFavoritesStore";
 import { getCityWeather } from "../services/getWeather";
+import Loader from "../components/common/Loader.vue";
 
 const favoritesStore = useFavoritesStore();
 const favoritesData = ref<any[]>([]);

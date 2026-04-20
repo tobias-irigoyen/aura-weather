@@ -1,15 +1,18 @@
 <template>
   <div class="container mx-auto px-4 py-8">
-    <div v-if="loading" class="flex justify-center items-center h-64">
-      <i class="pi pi-spin pi-spinner text-4xl text-[var(--primary-color)]"></i>
-    </div>
-    
-    <div v-else-if="error" class="text-center text-red-500">
+    <div v-if="error" class="text-center text-red-500">
       <p>{{ error }}</p>
     </div>
     
-    <div v-else-if="weatherData">
+    <!-- Mostrar skeleton mientras carga o si no hay datos del pronóstico -->
+    <div v-if="shouldShowSkeleton" class="mb-12">
+      <SkeletonWeatherCard />
+    </div>
+    
+    <!-- Mostrar CurrentWeatherCard solo cuando tenemos datos y pronóstico cargado -->
+    <div v-else-if="weatherData && forecastData.length">
       <CurrentWeatherCard 
+        class="mb-12"
         :country="weatherData.country"
         :city="weatherData.city"
         :temperature="weatherData.temperature"
@@ -17,22 +20,42 @@
         :weatherLabel="weatherData.weatherLabel"
         :weatherIcon="weatherData.weatherIcon"
         :slug="weatherData.slug"
+        :show-details-button="false"
         :date="formatDate(new Date())"
       />
     </div>
     
-    <div v-else class="text-center">
+    <!-- Mostrar mensaje de no datos si no hay nada -->
+    <div v-else-if="!isLoading" class="text-center">
       <p>No weather data available</p>
     </div>
+    
+    <!-- Mostrar pronóstico solo cuando está cargado -->
+    <div v-if="forecastData.length" class="mb-8">
+      <h2 class="text-[1.875rem] font-black">7-Day Forecast</h2>
+      <p class="text-[var(--dark-grey)]">Atmospheric conditions for the coming week</p>
+    </div>
+    <div v-if="forecastData.length" class="flex justify-start items-center gap-6 overflow-x-auto">
+      <MiniWeatherCard 
+        v-for="(day, index) in forecastData" 
+        :key="index"
+        :day="day.day"
+        :max-temp="day.maxTemp"
+        :min-temp="day.minTemp"
+        :weather-icon="day.weatherIcon"
+      />
+    </div>    
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getCityWeather, getWeatherIcon, getWeatherLabel } from '../services/getWeather';
 import CurrentWeatherCard from '../components/features/CurrentWeatherCard.vue';
+import SkeletonWeatherCard from '../components/features/SkeletonWeatherCard.vue';
 import { useWeatherDataStore } from '../stores/useWeatherDataStore';
+import MiniWeatherCard from '../components/features/MiniWeatherCard.vue';
 
 const route = useRoute();
 const weatherDataStore = useWeatherDataStore();
@@ -40,6 +63,14 @@ const weatherDataStore = useWeatherDataStore();
 const weatherData = ref<any>(null);
 const loading = ref(false);
 const error = ref('');
+const forecastData = ref<any[]>([]);
+
+const isLoading = computed(() => loading.value || weatherDataStore.loadingState);
+
+// Mostrar skeleton mientras carga o si tenemos datos básicos pero no pronóstico
+const shouldShowSkeleton = computed(() => {
+  return isLoading.value || (weatherData.value && forecastData.value.length === 0);
+});
 
 const formatDate = (date: Date) => {
   return new Intl.DateTimeFormat("en-GB", {
@@ -65,12 +96,18 @@ const loadWeatherData = async (slug: string) => {
     // Primero intentar obtener del store
     const cachedData = weatherDataStore.getWeatherBySlug(slug);
     if (cachedData) {
-      weatherData.value = cachedData;
-      return;
+      // No mostrar weatherData hasta que tengamos el pronóstico
+      const tempData = cachedData;
+      
+      // Verificar si hay datos completos en el store (incluyendo pronóstico)
+      if (weatherDataStore.fullWeatherData) {
+        weatherData.value = tempData; // Mostrar solo cuando el pronóstico está listo
+        processForecastData(weatherDataStore.fullWeatherData);
+        return;
+      }
     }
 
-    // Si no está en el cache, intentar obtener el nombre de la ciudad del slug
-    // y hacer la llamada a la API
+    // Si no está en el cache o no hay datos completos, hacer la llamada a la API
     const cityName = slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     const result = await getCityWeather(cityName);
     
@@ -84,8 +121,15 @@ const loadWeatherData = async (slug: string) => {
       slug: toSlug(result.city),
     };
 
-    weatherData.value = newWeatherData;
+    // Guardar en store pero no mostrar hasta que el pronóstico esté procesado
     weatherDataStore.setCurrentWeather(newWeatherData);
+    weatherDataStore.setFullWeatherData(result);
+
+    // Procesar datos del pronóstico de 7 días
+    processForecastData(result);
+    
+    // Mostrar weatherData solo después de procesar el pronóstico
+    weatherData.value = newWeatherData;
 
   } catch (err) {
     error.value = 'Weather data not found for this location';
@@ -93,6 +137,26 @@ const loadWeatherData = async (slug: string) => {
   } finally {
     loading.value = false;
   }
+};
+
+const processForecastData = (result: any) => {
+  const forecast = [];
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(result.daily.time[i]);
+    const dayName = days[date.getDay()];
+    const weatherCode = result.daily.weatherCode[i];
+    
+    forecast.push({
+      day: dayName,
+      maxTemp: Math.round(result.daily.tempMax[i]),
+      minTemp: Math.round(result.daily.tempMin[i]),
+      weatherIcon: getWeatherIcon(weatherCode)
+    });
+  }
+  
+  forecastData.value = forecast;
 };
 
 // Cargar datos cuando el componente se monta o cuando cambia el slug
@@ -106,6 +170,13 @@ onMounted(() => {
 watch(() => route.params.slug, (newSlug) => {
   if (newSlug) {
     loadWeatherData(newSlug as string);
+  }
+});
+
+// Watcher para detectar cuando se cargan datos completos en el store
+watch(() => weatherDataStore.fullWeatherData, (newFullData) => {
+  if (newFullData && weatherData.value) {
+    processForecastData(newFullData);
   }
 });
 </script>
