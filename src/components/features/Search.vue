@@ -31,8 +31,7 @@
   
   <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :slug="citySlug" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" />
   
-  <RecentSearches v-if="recentStore.searches.length" />  
-    <!--@click="handleSearchFromHistory(item.city)"-->
+  <RecentSearches v-if="recentStore.searches.length" @city-selected="handleSearchFromHistory" />
 
   
 </template>
@@ -85,8 +84,9 @@ const handleSearchFromHistory = async (city: string) => {
     error.value = "";
 
     const result = await getCityWeather(city);
-
+    citySlug.value = toSlug(city);
     weather.value = result;
+    recentStore.addSearch(result.city);
 
   } catch {
     weather.value = null;

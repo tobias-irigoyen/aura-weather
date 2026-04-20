@@ -16,8 +16,8 @@
           {{ city }}
         </h4>
         <span class="text-[var(--dark-grey)] text-[.875rem]">{{ date }}</span>
+        </div>
       </div>
-    </div>
     <button @click="toggleModal" class="cursor-pointer">
       <i class="pi pi-times"></i>
     </button>

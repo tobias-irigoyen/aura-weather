@@ -9,10 +9,11 @@
       <div
         v-for="item in searches" 
         :key="item.city" 
-        class=" city-pill flex gap-2 items-center justify-center rounded-full bg-[var(--light-grey)] max-w-max px-[24px] py-[12px] hover:bg-[var(--red)]"
+        class=" city-pill flex gap-2 items-center justify-center rounded-full bg-[var(--light-grey)] max-w-max px-[24px] py-[12px] hover:bg-[var(--red)] cursor-pointer"
+        @click="selectCity(item.city)"
       >
         <span class="leading-none font-semibold text-[var(--ultra-dark-grey)] text-[1.125rem]">{{ item.city }}</span>
-        <button @click="removeSearch(item.city)" class="cursor-pointer">
+        <button @click.stop="removeSearch(item.city)" class="cursor-pointer">
           <i class="p-1 pi pi-times text-[12px] text-[var(--ultra-dark-grey)] font-semibold"></i>
         </button>
       </div>
@@ -24,6 +25,10 @@
 import { storeToRefs } from "pinia";
 import { watch } from "vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
+
+const emit = defineEmits<{
+  'city-selected': [city: string]
+}>();
 
 const recentStore = useRecentSearchesStore();
 
@@ -40,6 +45,10 @@ const removeSearch = (city: string) => {
 
 const clear = () => {
   recentStore.clear();
+};
+
+const selectCity = (city: string) => {
+  emit('city-selected', city);
 };
 </script>
 

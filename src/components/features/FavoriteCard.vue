@@ -5,7 +5,7 @@
     <div class="flex flex-col">
       <header class="flex items-center gap-4">
         <div class="flex flex-col items-start justify-start">
-        <h2 class="font-black text-[1.5rem] text-black">
+        <h2 class="font-black text-[1.25rem] text-black">
           {{ city }}
         </h2>
         <h3 class="text-[.875rem] text-[var(--ultra-dark-grey)]">
