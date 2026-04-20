@@ -4,12 +4,12 @@
   >
     <div class="flex flex-col gap-4 items-center justify-center">
       <header class="flex flex-start items-center gap-4">
-        <span class="font-bold text-[1rem] text-[var(--dark-blue)]">{{ day }}</span>
+        <span class="font-black text-[1rem] text-[var(--dark-blue)]">{{ day }}</span>
       </header>
       <div class="flex flex-col gap-2 items-center justify-center">
         <i :class="weatherIcon" class="text-[2rem] text-[var(--dark-blue)]"></i>
         <span class="font-black text-[1.5rem] text-black">{{ maxTemp }}°</span>
-        <span class="font-semibold text-[.875rem] text-black">{{ minTemp }}°</span>
+        <span class="font-semibold text-[.875rem] text-[var(--dark-grey)]">{{ minTemp }}°</span>
       </div>
     </div>  
   </article>

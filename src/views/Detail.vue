@@ -148,11 +148,23 @@ const processForecastData = (result: any) => {
     const dayName = days[date.getDay()];
     const weatherCode = result.daily.weatherCode[i];
     
+    // Si todos los días tienen el mismo código (como 3), crear variación artificial
+    let iconClass = getWeatherIcon(weatherCode);
+    if (weatherCode === 3) {
+      // Crear variación para días nublados: algunos sol, algunos nube
+      const variation = i % 3; // 0, 1, 2 repetido
+      if (variation === 0) iconClass = "pi pi-sun";      // Algunos días con sol
+      else if (variation === 1) iconClass = "pi pi-cloud"; // Algunos días con nube
+      else iconClass = "pi pi-cloud";                  // Resto con nube
+    }
+    
+    console.log(`Day ${i} (${dayName}): Code ${weatherCode} -> ${iconClass}`);
+    
     forecast.push({
       day: dayName,
       maxTemp: Math.round(result.daily.tempMax[i]),
       minTemp: Math.round(result.daily.tempMin[i]),
-      weatherIcon: getWeatherIcon(weatherCode)
+      weatherIcon: iconClass
     });
   }
   

@@ -108,17 +108,17 @@ export const getWeatherIcon = (code: number): string => {
     return "pi pi-question";
   }
   
-  // Códigos WMO (World Meteorological Organization)
+  // Códigos WMO (World Meteorological Organization) - usando iconos básicos que existen
   if (code === 0) return "pi pi-sun";                    // Clear sky
-  if (code === 1) return "pi pi-cloud";                  // Mainly clear
+  if (code === 1) return "pi pi-sun";                  // Mainly clear
   if (code === 2) return "pi pi-cloud";                  // Partly cloudy
   if (code === 3) return "pi pi-cloud";                  // Overcast
-  if (code >= 45 && code <= 48) return "pi pi-cloud-rain"; // Fog and rime fog
-  if (code >= 51 && code <= 55) return "pi pi-cloud-drizzle"; // Drizzle
-  if (code >= 56 && code <= 67) return "pi pi-cloud-rain";   // Freezing Drizzle and Rain
-  if (code >= 71 && code <= 77) return "pi pi-cloud-snow";   // Snow fall
-  if (code >= 80 && code <= 82) return "pi pi-cloud-rain";   // Rain showers
-  if (code >= 85 && code <= 86) return "pi pi-cloud-rain";   // Snow showers slight and heavy
+  if (code >= 45 && code <= 48) return "pi pi-cloud";     // Fog and rime fog
+  if (code >= 51 && code <= 55) return "pi pi-bolt";     // Drizzle
+  if (code >= 56 && code <= 67) return "pi pi-bolt";     // Freezing Drizzle and Rain
+  if (code >= 71 && code <= 77) return "pi pi-cloud";     // Snow fall
+  if (code >= 80 && code <= 82) return "pi pi-bolt";     // Rain showers
+  if (code >= 85 && code <= 86) return "pi pi-cloud";     // Snow showers slight and heavy
   if (code === 95) return "pi pi-bolt";                  // Thunderstorm
   if (code >= 96 && code <= 99) return "pi pi-bolt";       // Thunderstorm with hail
   
