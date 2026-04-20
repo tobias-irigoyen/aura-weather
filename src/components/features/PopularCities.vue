@@ -1,6 +1,6 @@
 <template>
   <div class="mt-16">
-    <h2 class="font-bold text-[1.875rem]">Popular Cities</h2>
+    <h2 class="font-black text-[1.875rem]">Popular Cities</h2>
   </div>
   <div class="w-full grid grid-cols-2 gap-6 mx-auto py-6">
     <div class="row-span-2 rounded-3xl overflow-hidden relative">
@@ -9,7 +9,7 @@
         <div class="flex justify-between items-center w-full">
           <div>
             <span
-              class="text-white text-[.875rem] uppercase mb-0 tracking-[2px]"
+              class="text-whiteRTzw text-[.875rem] uppercase mb-0 tracking-[2px]"
               >{{ parisWeather?.country }}</span
             >
             <h3 class="text-white font-bold text-[2.25rem] leading-none">

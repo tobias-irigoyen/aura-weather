@@ -22,41 +22,79 @@
   </form>
 
   <div v-if="loading">
-    <i class="pi pi-spin pi-spinner text-2xl"></i>
+    <i class="pi pi-spin pi-spinner text-4xl text-[var(--primary-color)] mx-auto"></i>
   </div>
-  
-  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" />
 
   <div v-else-if="error">
     <p>{{ error }}</p>
   </div>
+  
+  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :slug="citySlug" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" />
+  
+  <RecentSearches v-if="recentStore.searches.length" />  
+    <!--@click="handleSearchFromHistory(item.city)"-->
+
   
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { getCityWeather, getWeatherIcon, getWeatherLabel } from "../../services/getWeather";
-import CurrentWeatherCard from './CurrentWeatherCard.vue';
+import CurrentWeatherCard from "./CurrentWeatherCard.vue";
+import { useRecentSearchesStore } from "../../stores/useRecentSearches";
+import RecentSearches from "./RecentSearches.vue";
 
+
+const recentStore = useRecentSearchesStore();
 const searchInput = ref<HTMLInputElement | null>(null);
 const weather = ref<any>(null);
 const loading = ref(false);
 const error = ref("");
+const citySlug = ref("null");
+const toSlug = (value: string) => {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+};
 
 const handleSearch = async () => {
   try {
     loading.value = true;
     error.value = "";
 
-    weather.value = await getCityWeather(searchInput.value?.value || "");
-  } catch (e) {
+    const result = await getCityWeather(searchInput.value?.value || "");
+    const inputValue = searchInput.value?.value || "";
+    citySlug.value = toSlug(inputValue);
+    weather.value = result;
+    recentStore.addSearch(result.city);
+    if(searchInput.value?.value != null) {
+      searchInput.value.value = "";
+    } 
+  } catch {
+    weather.value = null;
+    error.value = "This city does not exist";
+  } finally {
+    loading.value = false;
+  }
+};
+
+const handleSearchFromHistory = async (city: string) => {
+  try {
+    loading.value = true;
+    error.value = "";
+
+    const result = await getCityWeather(city);
+
+    weather.value = result;
+
+  } catch {
     weather.value = null;
     error.value = "This city not exists";
   } finally {
     loading.value = false;
   }
 };
-
 const formatDate = (date: Date) => {
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "long",

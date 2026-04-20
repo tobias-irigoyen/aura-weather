@@ -11,27 +11,35 @@
             <span class="font-[1.125rem] text-white mb-auto">{{ date }}</span>
             <div class="text-[var(--dark-blue)] rounded-full bg-[var(--light-blue)] px-5 py-1 mt-6 max-w-max uppercase tracking-[1px] font-semibold">{{ weatherLabel }}</div>
         </div>
-        <div class="flex justify-center items-center">
-            <span class="text-[10rem] text-white font-bold">{{ temperature }}°</span>
-            <i class="pi mr-1 text-white text-[5rem]" :class="weatherIcon"></i>
+        <div class="flex flex-col justify-center items-end">
+            <div class="flex justify-center items-center">
+                <span class="text-[10rem] text-white font-bold">{{ temperature }}°</span>
+                <i class="pi mr-1 text-white text-[5rem]" :class="weatherIcon"></i>
+            </div>
+            <Button :is-link="true" :href="slug" :content="'View Details'" />
         </div>
     </article>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-
+import Button from '../common/Button.vue';
 const isFavorite = ref(false);
 
-defineProps({
+defineProps<{
   city: String,
   temperature: Number,
   weatherCode: Number,
   date: String,
   weatherLabel: String,
   weatherIcon: String,
-});
+  slug?: String
+}>();
 
+
+const showMessage = () => {
+    console.log('Message showed')
+}
 
 </script>
 

@@ -8,11 +8,15 @@
  --light-bg: #FFFFFF;
  --dark-bg: #55555571;
  --white: #FFFFFF;
- --dark-grey: #747779;
- --ultra-dark-grey: #595C5E;
+ --ultra-light-grey: #e6e6e6;
  --light-grey: #D9DDE0;
+ /*--light-grey: #D9DDE0;*/
+ --grey: #868686;
+ --dark-grey: #747779;
+ --ultra-dark-grey: #747779;
  --light-blue: #ABD6FF;
- --ultra-light-blue: #D9DDE0;
+ --ultra-light-blue: #d2e7f8;
+ --red: #f00c1b;
  --dark-red: #B31B25;
  --mid-blue: #004B75;
  --dark-blue: #0058BA;
