@@ -29,7 +29,7 @@
     <p>{{ error }}</p>
   </div>
   
-  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :slug="citySlug" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" />
+  <CurrentWeatherCard v-else-if="weather" class="mb-[50px]" :slug="citySlug" :city="weather.city" :temperature="weather.current.temperature" :weatherLabel="getWeatherLabel(weather.current.weatherCode)" :weatherIcon="getWeatherIcon(weather.current.weatherCode)" :weatherCode="weather.current.weatherCode" :date="formatDate(new Date())" :country="weather.country" />
   
   <RecentSearches v-if="recentStore.searches.length" @city-selected="handleSearchFromHistory" />
 
@@ -41,10 +41,12 @@ import { ref } from "vue";
 import { getCityWeather, getWeatherIcon, getWeatherLabel } from "../../services/getWeather";
 import CurrentWeatherCard from "./CurrentWeatherCard.vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
+import { useWeatherDataStore } from "../../stores/useWeatherDataStore";
 import RecentSearches from "./RecentSearches.vue";
 
 
 const recentStore = useRecentSearchesStore();
+const weatherDataStore = useWeatherDataStore();
 const searchInput = ref<HTMLInputElement | null>(null);
 const weather = ref<any>(null);
 const loading = ref(false);
@@ -67,6 +69,19 @@ const handleSearch = async () => {
     citySlug.value = toSlug(inputValue);
     weather.value = result;
     recentStore.addSearch(result.city);
+    
+    // Guardar en el store de datos del clima
+    const weatherData = {
+      city: result.city,
+      country: result.country || 'Unknown',
+      temperature: result.current.temperature,
+      weatherCode: result.current.weatherCode,
+      weatherLabel: getWeatherLabel(result.current.weatherCode),
+      weatherIcon: getWeatherIcon(result.current.weatherCode),
+      slug: citySlug.value,
+    };
+    weatherDataStore.setCurrentWeather(weatherData);
+    
     if(searchInput.value?.value != null) {
       searchInput.value.value = "";
     } 
@@ -87,6 +102,18 @@ const handleSearchFromHistory = async (city: string) => {
     citySlug.value = toSlug(city);
     weather.value = result;
     recentStore.addSearch(result.city);
+    
+    // Guardar en el store de datos del clima
+    const weatherData = {
+      city: result.city,
+      country: result.country || 'Unknown',
+      temperature: result.current.temperature,
+      weatherCode: result.current.weatherCode,
+      weatherLabel: getWeatherLabel(result.current.weatherCode),
+      weatherIcon: getWeatherIcon(result.current.weatherCode),
+      slug: citySlug.value,
+    };
+    weatherDataStore.setCurrentWeather(weatherData);
 
   } catch {
     weather.value = null;
