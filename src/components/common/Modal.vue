@@ -8,9 +8,9 @@
     <div
       class="confirm-modal flex flex-col items-end justify-center bg-white max-w-max rounded-xl py-4 px-12 absolute left-0 right-0 mx-auto top-1/2 -translate-y-1/2 z-[2]"
     >
-      <h4 class="text-[1.25rem] font-bold mr-auto mb-2">Delete search</h4>
+      <h4 class="text-[1.25rem] font-bold mr-auto mb-2">{{ modalTitle }}</h4>
       <p class="mr-auto mb-4 text-[var(--dark-grey)]">
-        Are you sure that want to delete this search?
+        {{ modalBody }}
       </p>
 
       <div class="flex justify-end items-center gap-4">
@@ -35,6 +35,8 @@ import Button from './Button.vue';
 
 const props = defineProps<{
   showModal: Boolean;
+  modalTitle: String;
+  modalBody: String;
   confirmAction: () => void;
 }>();
 

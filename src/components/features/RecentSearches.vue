@@ -5,7 +5,7 @@
       <button class="--hovered-btn text-[var(--dark-blue)] text-[1rem] font-semibold" @click="clear">Clear all</button>
     </div>
     
-    <div class="flex gap-4 ">
+    <div class="flex gap-4 flex-wrap">
       <div
         v-for="item in searches" 
         :key="item.city" 

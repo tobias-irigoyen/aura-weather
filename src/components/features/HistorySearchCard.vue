@@ -22,7 +22,7 @@
       <i class="pi pi-times"></i>
     </button>
   </div>
-  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" />
+  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" :modal-title="'Delete search'" :modal-body="'Are you sure that want to delete this search?'"/>
 </template>
 
 <script setup lang="ts">

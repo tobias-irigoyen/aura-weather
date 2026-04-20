@@ -3,7 +3,7 @@
         <div class="flex flex-col gap-4">
             <header class="flex flex-start items-center gap-4">
                 <h2 class="font-black text-[3rem] text-white">{{ city }}</h2>
-                <div class="rounded-full bg-[rgba(171_214_255_/_0.6)] w-[50px] h-[50px] flex items-center justify-center">
+                <div @click="toggleFavorite" class="rounded-full bg-[rgba(171_214_255_/_0.6)] w-[50px] h-[50px] flex items-center justify-center">
                     <i v-if="isFavorite" class="pi pi-heart-fill text-white text-[2rem]"></i>
                     <i v-else class="pi pi-heart text-white text-[2rem]"></i>
                 </div>
@@ -22,20 +22,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import Button from '../common/Button.vue';
-const isFavorite = ref(false);
+import { computed } from "vue";
+import Button from "../common/Button.vue";
+import { useFavoritesStore } from "../../stores/useFavoritesStore"
 
-defineProps<{
-  city: String,
-  temperature: Number,
-  weatherCode: Number,
-  date: String,
-  weatherLabel: String,
-  weatherIcon: String,
-  slug?: String
+const props = defineProps<{
+  city: string;
+  temperature: number;
+  weatherCode: number;
+  date: string;
+  weatherLabel: string;
+  weatherIcon: string;
+  slug?: string;
 }>();
 
+const favoritesStore = useFavoritesStore();
+
+// 🔥 Computed en vez de ref
+const isFavorite = computed(() =>
+  favoritesStore.favorites.some(
+    (c) => c.city.toLowerCase() === props.city.toLowerCase()
+  )
+);
+
+// Acción para toggle
+const toggleFavorite = () => {
+  console.log("click!");
+  favoritesStore.toggleFavorite(props.city);
+};
 </script>
 
 <style scoped>

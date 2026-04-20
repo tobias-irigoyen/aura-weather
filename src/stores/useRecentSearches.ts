@@ -35,8 +35,8 @@ export const useRecentSearchesStore = defineStore("recentSearches", {
       };
       this.searches.unshift(newSearch);
 
-      // Limitar a 10 elementos
-      if (this.searches.length > 10) {
+      // Limitar a 16 elementos
+      if (this.searches.length > 16) {
         this.searches.pop();
       }
     },
