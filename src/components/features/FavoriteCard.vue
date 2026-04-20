@@ -43,7 +43,6 @@
 import { ref, computed } from "vue";
 import {
   getWeatherIcon,
-  getWeatherLabel,
 } from "../../services/getWeather";
 
 import Modal from "../common/Modal.vue";
@@ -53,6 +52,7 @@ const props = defineProps<{
   country: string;
   temperature: number;
   weatherCode: number;
+  weatherLabel: string;
 }>();
 
 const showModal = ref(false)
@@ -72,10 +72,6 @@ const toggleModal = () => {
 
 const weatherIcon = computed(() =>
   getWeatherIcon(props.weatherCode)
-);
-
-const weatherLabel = computed(() =>
-  getWeatherLabel(props.weatherCode)
 );
 
 </script>

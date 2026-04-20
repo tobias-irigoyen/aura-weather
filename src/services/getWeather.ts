@@ -130,7 +130,9 @@ export const getWeatherIcon = (code: number): string => {
 // 4. (Opcional) Texto descriptivo del clima
 export const getWeatherLabel = (code: number): string => {
   if (code === 0) return "Sunny";
-  if (code <= 3) return "Cloudy";
+  if (code === 1) return "Sunny";
+  if (code === 2) return "Cloudy";
+  if (code === 3) return "Cloudy";
   if (code < 70) return "Rainy";
   if (code < 80) return "Snow";
   return "Storm";

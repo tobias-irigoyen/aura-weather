@@ -27,7 +27,7 @@
   
   <div v-else-if="loading">
     <!-- Mostrar skeleton durante la carga inicial -->
-    <SkeletonWeatherCard />
+    <SkeletonWeatherCard class="mb-[50px] h-[353px]" />
   </div>
   
   <div v-else-if="weather" class="mb-[50px]">

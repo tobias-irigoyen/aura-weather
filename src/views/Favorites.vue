@@ -20,6 +20,7 @@
         :country="fav.country"
         :temperature="fav.temperature"
         :weather-code="fav.weatherCode"
+        :weather-label="fav.weatherLabel"
         @remove="remove"
       />
       <article
@@ -44,7 +45,7 @@
 import { ref, onMounted } from "vue";
 import FavoriteCard from "../components/features/FavoriteCard.vue";
 import { useFavoritesStore } from "../stores/useFavoritesStore";
-import { getCityWeather } from "../services/getWeather";
+import { getCityWeather, getWeatherLabel } from "../services/getWeather";
 import Loader from "../components/common/Loader.vue";
 
 const favoritesStore = useFavoritesStore();
@@ -68,6 +69,7 @@ onMounted(async () => {
         country: weather.country,
         temperature: weather.current.temperature,
         weatherCode: weather.current.weatherCode,
+        weatherLabel: getWeatherLabel(weather.current.weatherCode),
       };
     }),
   );
