@@ -6,7 +6,10 @@
       <div
         class="flex justify-center items-center rounded-full bg-[var(--light-grey)] p-2 w-[40px] h-[40px]"
       >
-        <i class="pi pi-sun text-[1.25rem] text-[var(--dark-blue)]"></i>
+      <div v-if="loading">
+        <i class="pi pi-spin pi-spinner text-[1rem] text-[var(--dark-blue)]"></i>
+      </div>
+        <i v-else-if="weather" class="pi text-[1.25rem] text-[var(--dark-blue)]" :class="getWeatherIcon(weather?.current.weatherCode)"></i>
       </div>
       <div class="flex flex-col items-start justify-center">
         <h4 class="font-semibold text-[var(--ultra-dark-grey)] text-[1.25rem]">
@@ -23,10 +26,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import Modal from '../common/Modal.vue'
+import { getCityWeather, getWeatherIcon } from "../../services/getWeather";
 
 const showModal = ref(false)
+const weather = ref<any>(null);
+const loading = ref(true);
 const props = defineProps<{
   city: String;
   date: String;
@@ -44,4 +50,19 @@ const toggleModal = () => {
 const handleDelete = () => {
   emit("delete", props.searchedAt);
 };
+
+onMounted(async () => {
+  try {
+    loading.value = true;
+    if (!props.city) return;
+    const result = await getCityWeather(props.city as string);
+    weather.value = result;
+  } catch (e) {
+    weather.value = null;
+    console.error(e);
+  } finally {
+    loading.value = false;
+  }
+});
+
 </script>

@@ -36,11 +36,6 @@ defineProps<{
   slug?: String
 }>();
 
-
-const showMessage = () => {
-    console.log('Message showed')
-}
-
 </script>
 
 <style scoped>
