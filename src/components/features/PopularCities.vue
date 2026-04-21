@@ -19,7 +19,12 @@
                 {{ getWeatherLabel(parisWeather?.current.weatherCode) }}
             </p>
           </div>
-          <span class="text-[3.5rem] text-white font-bold">{{ parisWeather?.current.temperature }}°</span>
+          
+          <span class="text-[3.5rem] text-white font-bold">
+              <i v-if="!kyotoWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ parisWeather?.current.temperature }}<span v-if="parisWeather?.current.temperature">°</span>
+              </span
+            >
         </div>
       </div>
     </div>
@@ -30,8 +35,11 @@
           <img :src="dubaiImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">{{ dubaiWeather?.city }}</h3>
-            <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>{{ dubaiWeather?.current.temperature }}°</span
+            <span class="text-white text-[1.125rem] font-semibold">
+              <i class="pi mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>
+              <i v-if="!dubaiWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ dubaiWeather?.current.temperature }}<span v-if="dubaiWeather?.current.temperature">°</span>
+              </span
             >
           </div>
         </div>
@@ -39,8 +47,11 @@
           <img :src="kyotoImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">{{ kyotoWeather?.city }}</h3>
-            <span class="text-white text-[1.125rem] font-semibold"
-              ><i class="pi mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>{{ kyotoWeather?.current.temperature }}°</span
+            <span class="text-white text-[1.125rem] font-semibold">
+              <i class="pi mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>
+              <i v-if="!kyotoWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ kyotoWeather?.current.temperature }}<span v-if="kyotoWeather?.current.temperature">°</span>
+              </span
             >
           </div>
         </div>
@@ -55,10 +66,14 @@
                 {{ londonWeather?.city }}
               </h3>
               <p class="text-white text-[.875rem]">
+                <i v-if="londonWeather?.current.weatherCode === undefined || londonWeather?.current.weatherCode === null" class="pi pi-spin pi-spinner text-[1rem] text-white"></i>
                 <i class="pi mr-1" :class="getWeatherIcon(londonWeather?.current.weatherCode)"></i>{{ getWeatherLabel(londonWeather?.current.weatherCode) }}
               </p>
             </div>
-            <span class="text-[3.5rem] text-white font-bold">{{ londonWeather?.current.temperature }}°</span>
+            <span class="text-[3.5rem] text-white font-bold">
+              <i v-if="!londonWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1rem] text-white mr-8"></i>
+              {{ londonWeather?.current.temperature }}<span v-if="londonWeather?.current.temperature">°</span>
+            </span>
           </div>
         </div>
       </div>

@@ -4,12 +4,18 @@
 export type WeatherCurrent = {
   temperature: number;
   weatherCode: number;
+  humidity?: number;
+  windSpeed?: number;
+  pressure?: number;
 };
 
 export type WeatherHourly = {
   time: string[];
   temperature: number[];
   weatherCode: number[];
+  humidity?: number[];
+  windSpeed?: number[];
+  pressure?: number[];
 };
 
 export type WeatherDaily = {
@@ -68,7 +74,7 @@ export const getCityWeather = async (
     await getCoordinates(city);
 
   const res = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&hourly=temperature_2m,weathercode&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&hourly=temperature_2m,weathercode,relativehumidity_2m,windspeed_10m,pressure_msl&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`
   );
 
   const data = await res.json();
@@ -83,12 +89,18 @@ export const getCityWeather = async (
     current: {
       temperature: data.current_weather.temperature,
       weatherCode: data.current_weather.weathercode,
+      humidity: data.hourly.relativehumidity_2m?.[0], // Primer valor de humedad
+      windSpeed: data.hourly.windspeed_10m?.[0],      // Primer valor de velocidad del viento
+      pressure: data.hourly.pressure_msl?.[0],        // Primer valor de presión
     },
 
     hourly: {
       time: data.hourly.time,
       temperature: data.hourly.temperature_2m,
       weatherCode: data.hourly.weathercode,
+      humidity: data.hourly.relativehumidity_2m,
+      windSpeed: data.hourly.windspeed_10m,
+      pressure: data.hourly.pressure_msl,
     },
 
     daily: {

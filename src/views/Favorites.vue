@@ -26,11 +26,9 @@
       <article
         class="h-100 max-h-[307px] w-[25%] rounded-[40px] border-dashed border-2 border-[var(--light-grey)] flex flex-col justify-center items-center gap-4"
       >
-        <router-link :to="'/'">
-          <div
-            class="flex items-center justify-center w-[60px] h-[60px] rounded-full bg-white hover:bg-[var(--dark-blue)]"
-          >
-            <i class="pi pi-plus text-[var(--dark-blue)]"></i>
+        <router-link :to="'/'" class="group">
+          <div class="flex items-center justify-center w-[60px] h-[60px] rounded-full bg-white hover:bg-[var(--dark-blue)] transition-colors duration-200">
+            <i class="pi pi-plus text-[var(--dark-blue)] group-hover:text-white transition-colors duration-200"></i>
           </div>
         </router-link>
         <div>
@@ -53,8 +51,6 @@ const favoritesData = ref<any[]>([]);
 const loading = ref(false);
 const remove = (city: string) => {
   favoritesStore.removeFavorite(city);
-
-  // también lo saco del render
   favoritesData.value = favoritesData.value.filter((c) => c.city !== city);
 };
 

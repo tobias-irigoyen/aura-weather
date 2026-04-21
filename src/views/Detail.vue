@@ -9,8 +9,8 @@
       <SkeletonWeatherCard />
     </div>
     
-    <!-- Mostrar CurrentWeatherCard solo cuando tenemos datos y pronóstico cargado -->
-    <div v-else-if="weatherData && forecastData.length">
+    <!-- Mostrar CurrentWeatherCard cuando tenemos datos básicos -->
+    <div v-else-if="weatherData">
       <CurrentWeatherCard 
         class="mb-12"
         :country="weatherData.country"
@@ -19,10 +19,44 @@
         :weatherCode="weatherData.weatherCode"
         :weatherLabel="weatherData.weatherLabel"
         :weatherIcon="weatherData.weatherIcon"
+        :humidity="weatherData.humidity"
+        :windSpeed="weatherData.windSpeed"
+        :pressure="weatherData.pressure"
         :slug="weatherData.slug"
         :show-details-button="false"
         :date="formatDate(new Date())"
       />
+      
+      <!-- Skeleton para datos adicionales mientras carga -->
+      <div v-if="!weatherData.humidity || !weatherData.windSpeed || !weatherData.pressure" class="mt-8">
+        <AdditionalWeatherSkeleton />
+      </div>
+
+      <div v-else-if="weatherData.humidity || weatherData.windSpeed || weatherData.pressure" class="flex justify-between items-center w-[80%] mx-auto mb-14">
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+              <img src="../assets/humidity.svg" alt="Humidity" />
+            </div>
+            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Humidity</span>
+            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.humidity }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">%</span></span>
+          </div>
+          
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+              <img src="../assets/wind.svg" alt="Wind" />
+            </div>
+            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Wind Speed</span>
+            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.windSpeed }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">km/h</span></span>
+          </div>
+          
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+              <img src="../assets/pressure.svg" alt="Pressure"/>
+            </div>
+            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Pressure</span>
+            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.pressure }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">hPa</span></span>
+          </div>
+      </div>
     </div>
     
     <!-- Mostrar mensaje de no datos si no hay nada -->
@@ -35,7 +69,7 @@
       <h2 class="text-[1.875rem] font-black">7-Day Forecast</h2>
       <p class="text-[var(--dark-grey)]">Atmospheric conditions for the coming week</p>
     </div>
-    <div v-if="forecastData.length" class="flex justify-start items-center gap-6 overflow-x-auto">
+    <div v-if="forecastData.length" class="flex justify-start items-center gap-10 overflow-x-auto">
       <MiniWeatherCard 
         v-for="(day, index) in forecastData" 
         :key="index"
@@ -54,6 +88,7 @@ import { useRoute } from 'vue-router';
 import { getCityWeather, getWeatherIcon, getWeatherLabel } from '../services/getWeather';
 import CurrentWeatherCard from '../components/features/CurrentWeatherCard.vue';
 import SkeletonWeatherCard from '../components/features/SkeletonWeatherCard.vue';
+import AdditionalWeatherSkeleton from '../components/features/AdditionalWeatherSkeleton.vue';
 import { useWeatherDataStore } from '../stores/useWeatherDataStore';
 import MiniWeatherCard from '../components/features/MiniWeatherCard.vue';
 
@@ -64,10 +99,10 @@ const weatherData = ref<any>(null);
 const loading = ref(false);
 const error = ref('');
 const forecastData = ref<any[]>([]);
+const additionalDataLoading = ref(true);
 
 const isLoading = computed(() => loading.value || weatherDataStore.loadingState);
 
-// Mostrar skeleton mientras carga o si tenemos datos básicos pero no pronóstico
 const shouldShowSkeleton = computed(() => {
   return isLoading.value || (weatherData.value && forecastData.value.length === 0);
 });
@@ -96,13 +131,19 @@ const loadWeatherData = async (slug: string) => {
     // Primero intentar obtener del store
     const cachedData = weatherDataStore.getWeatherBySlug(slug);
     if (cachedData) {
-      // No mostrar weatherData hasta que tengamos el pronóstico
-      const tempData = cachedData;
-      
       // Verificar si hay datos completos en el store (incluyendo pronóstico)
       if (weatherDataStore.fullWeatherData) {
-        weatherData.value = tempData; // Mostrar solo cuando el pronóstico está listo
+        // Si el cache no tiene los datos adicionales, obtenerlos del fullWeatherData
+        const enhancedData = {
+          ...cachedData,
+          humidity: weatherDataStore.fullWeatherData.current.humidity,
+          windSpeed: weatherDataStore.fullWeatherData.current.windSpeed,
+          pressure: weatherDataStore.fullWeatherData.current.pressure,
+        };
+        
+        weatherData.value = enhancedData;
         processForecastData(weatherDataStore.fullWeatherData);
+        additionalDataLoading.value = false; // Actualizar additionalDataLoading a false
         return;
       }
     }
@@ -111,6 +152,9 @@ const loadWeatherData = async (slug: string) => {
     const cityName = slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     const result = await getCityWeather(cityName);
     
+    console.log('API Response:', result);
+    console.log('Current data:', result.current);
+    
     const newWeatherData = {
       city: result.city,
       country: result.country || 'Unknown',
@@ -118,6 +162,9 @@ const loadWeatherData = async (slug: string) => {
       weatherCode: result.current.weatherCode,
       weatherLabel: getWeatherLabel(result.current.weatherCode),
       weatherIcon: getWeatherIcon(result.current.weatherCode),
+      humidity: result.current.humidity,
+      windSpeed: result.current.windSpeed,
+      pressure: result.current.pressure,
       slug: toSlug(result.city),
     };
 
@@ -130,6 +177,9 @@ const loadWeatherData = async (slug: string) => {
     
     // Mostrar weatherData solo después de procesar el pronóstico
     weatherData.value = newWeatherData;
+    
+    // Datos adicionales están listos
+    additionalDataLoading.value = false;
 
   } catch (err) {
     error.value = 'Weather data not found for this location';
