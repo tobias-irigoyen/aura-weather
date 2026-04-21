@@ -17,12 +17,12 @@
         <Button 
           class="confirm-btn" 
           :action="handleConfirm" 
-          :content="'Yes, delete it'" 
+          :content="props.confirmButtonText" 
         />
         <Button 
           class="cancel-btn" 
           :action="closeModal" 
-          :content="'No, keep it'" 
+          :content="props.cancelButtonText" 
         />
       </div>
     </div>
@@ -37,6 +37,8 @@ const props = defineProps<{
   showModal: Boolean;
   modalTitle: String;
   modalBody: String;
+  confirmButtonText:{ type: String, required: true}
+  cancelButtonText: { type: String, required: true}
   confirmAction: () => void;
 }>();
 

@@ -14,7 +14,7 @@
 
       <button
         type="submit"
-        class="bg-[var(--dark-blue)] text-white px-10 py-3 rounded-full uppercase font-semibold text-[14px]"
+        class="bg-[var(--dark-blue)] text-white px-10 py-3 rounded-full uppercase font-semibold text-[14px] cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
       >
         Search
       </button>

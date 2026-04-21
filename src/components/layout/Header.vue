@@ -4,7 +4,7 @@
       <!-- Top bar -->
       <div class="menu-container flex items-center justify-between px-4 py-3">
         <!-- Logo -->
-        <div class="text-[1.5rem] font-black text-[var(--primary-color)]">
+        <div class="text-[1.5rem] font-black text-[var(--dark-blue)]">
           <router-link :to="{ name: 'home' }"> AuraWeather </router-link>
         </div>
 

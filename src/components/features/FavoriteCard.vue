@@ -36,7 +36,7 @@
         </div>
     </div>
   </article>
-  <Modal :show-modal="showModal" :confirm-action="handleRemove" @close="showModal = false" :modal-title="'Delete favorite'" :modal-body="'Are you sure that want to delete this favorite?'"/>
+  <Modal :show-modal="showModal" :confirm-action="handleRemove" @close="showModal = false" :modal-title="'Delete favorite'" :modal-body="'Are you sure that want to delete this favorite?'" :confirm-button-text="'Yes, delete it'" :cancel-button-text="'No, keep it'" />
 </template>
 
 <script setup lang="ts">

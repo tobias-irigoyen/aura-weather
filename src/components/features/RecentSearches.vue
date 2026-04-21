@@ -2,7 +2,7 @@
   <div>
     <div class="flex justify-between items-center">
       <h2 class="font-bold text-[1.25rem] mb-6">Recent Searches</h2>
-      <button class="--hovered-btn text-[var(--dark-blue)] text-[1rem] font-semibold" @click="clear">Clear all</button>
+      <button class="--hovered-btn text-[var(--dark-blue)] text-[1rem] font-semibold" @click="toggleModal">Clear all</button>
     </div>
     
     <div class="flex gap-4 flex-wrap">
@@ -19,16 +19,23 @@
       </div>
     </div>
   </div>
+  <Modal :show-modal="showModal" :confirm-action="clear" @close="showModal = false" :modal-title="'Delete all recent searches'" :modal-body="'Are you sure that want to delete all recent searches?'" :confirm-button-text="'Yes, delete'" :cancel-button-text="'No, keep them'" />
+
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import { storeToRefs } from "pinia";
 import { watch } from "vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
+import Modal from "../common/Modal.vue";
+
 
 const emit = defineEmits<{
   'city-selected': [city: string]
 }>();
+
+const showModal = ref(false)
 
 const recentStore = useRecentSearchesStore();
 
@@ -50,6 +57,11 @@ const clear = () => {
 const selectCity = (city: string) => {
   emit('city-selected', city);
 };
+
+const toggleModal = () => {
+  showModal.value = !showModal.value;
+};
+
 </script>
 
 <style scoped>

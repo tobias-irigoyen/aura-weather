@@ -11,8 +11,8 @@
         </ul>
       </div>
       <div class="flex flex-col items-center justify-center gap-6">
-        <router-link :to="{ name: 'home' }" class="text-[1.5rem] font-black text-[var(--primary-color)] leading-1"> AuraWeather </router-link>
-        <span class="text-[.8rem]">© 2026 AuraWeather. All rights reserved</span>
+        <router-link :to="{ name: 'home' }" class="text-[1.5rem] font-black text-white leading-1">AuraWeather</router-link>
+        <span class="text-[.8rem] mb-4">© 2026 AuraWeather. All rights reserved</span>
         <a href="https://tobiasirigoyen.dev" class="text-[.725rem] mt-6 tracking-[.5px] underline">Made with 🤍 by Tobías Irigoyen</a>
       </div>
     </div>
