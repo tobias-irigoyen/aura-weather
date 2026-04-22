@@ -12,14 +12,14 @@
         <i v-else-if="weather" class="pi text-[1.25rem] text-[var(--dark-blue)]" :class="getWeatherIcon(weather?.current.weatherCode)"></i>
       </div>
       <div class="flex flex-col items-start justify-center">
-        <h4 class="font-semibold text-[var(--ultra-dark-grey)] text-[1.25rem]">
+        <h4 class="font-semibold text-[var(--mega-dark-grey)] text-[1.25rem]">
           {{ city }}
         </h4>
         <span class="text-[var(--dark-grey)] text-[.875rem]">{{ date }}</span>
         </div>
       </div>
     <button @click="toggleModal" class="cursor-pointer">
-      <i class="pi pi-times"></i>
+      <i class="pi pi-trash"></i>
     </button>
   </div>
   <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" :modal-title="'Delete search'" :modal-body="'Are you sure that want to delete this search?'"/>

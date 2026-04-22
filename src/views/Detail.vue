@@ -208,8 +208,6 @@ const processForecastData = (result: any) => {
       else iconClass = "pi pi-cloud";                  // Resto con nube
     }
     
-    console.log(`Day ${i} (${dayName}): Code ${weatherCode} -> ${iconClass}`);
-    
     forecast.push({
       day: dayName,
       maxTemp: Math.round(result.daily.tempMax[i]),
