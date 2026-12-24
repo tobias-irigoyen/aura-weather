@@ -14,7 +14,7 @@ export const useRecentSearchesStore = defineStore("recentSearches", {
   persist: {
     key: "recent-searches", // Nombre en localStorage
     storage: localStorage,   // Usamos localStorage como almacenamiento
-    paths: ["searches"],     // Solo persistir la parte del estado 'searches'
+    pick: ["searches"],     // Solo persistir la parte del estado 'searches'
   },
 
   actions: {

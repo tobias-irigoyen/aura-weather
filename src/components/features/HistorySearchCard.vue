@@ -1,68 +1,85 @@
 <template>
-  <div
-    class="flex justify-between items-center mb-4 bg-[var(--ultra-light-grey)] py-4 px-6 rounded-full"
+  <article
+    class="relative flex justify-between items-center gap-3 sm:gap-4 bg-white py-4 px-4 sm:px-6 rounded-[40px] border-2 border-transparent hover:border-[var(--light-blue)] focus-within:border-[var(--light-blue)] transition-colors duration-200"
   >
-    <div class="flex gap-6 justify-start items-center">
-      <div
-        class="flex justify-center items-center rounded-full bg-[var(--light-grey)] p-2 w-[40px] h-[40px]"
-      >
-      <div v-if="loading">
-        <i class="pi pi-spin pi-spinner text-[1rem] text-[var(--dark-blue)]"></i>
+    <div class="flex gap-3 sm:gap-5 items-center min-w-0">
+      <div class="flex justify-center items-center shrink-0 rounded-full bg-[var(--ultra-light-blue)] w-[52px] h-[52px] text-[var(--dark-blue)]">
+        <i v-if="loading" class="pi pi-spin pi-spinner text-[1rem]"></i>
+        <WeatherIcon v-else-if="weather" :code="weather.weatherCode" :is-day="weather.isDay" :size="28" />
+        <i v-else class="pi pi-map-marker text-[1.25rem]"></i>
       </div>
-        <i v-else-if="weather" class="pi text-[1.25rem] text-[var(--dark-blue)]" :class="getWeatherIcon(weather?.current.weatherCode)"></i>
-      </div>
-      <div class="flex flex-col items-start justify-center">
-        <h4 class="font-semibold text-[var(--mega-dark-grey)] text-[1.25rem]">
-          {{ city }}
+
+      <div class="min-w-0">
+        <h4 class="font-bold text-[1.25rem] leading-tight mb-1">
+          <!-- El enlace se estira sobre toda la tarjeta; los botones quedan por encima -->
+          <router-link
+            :to="{ name: 'details', params: { slug: toSlug(city) } }"
+            class="focus:outline-0 after:absolute after:inset-0 after:rounded-[40px]"
+          >{{ city }}</router-link>
         </h4>
-        <span class="text-[var(--dark-grey)] text-[.875rem]">{{ date }}</span>
-        </div>
+        <p class="text-[var(--dark-grey)] text-[.875rem]">
+          <template v-if="weather?.country">{{ weather.country }} · </template>{{ date }}
+        </p>
       </div>
-    <button @click="toggleModal" class="cursor-pointer">
-      <i class="pi pi-trash"></i>
-    </button>
-  </div>
-  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" :modal-title="'Delete search'" :modal-body="'Are you sure that want to delete this search?'"/>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+      <template v-if="weather">
+        <span class="hidden md:block rounded-full bg-[var(--light-blue)] text-[var(--dark-blue)] font-bold px-5 py-1">
+          {{ getWeather(weather.weatherCode, weather.isDay).label }}
+        </span>
+        <!-- "Now" aclara que es el clima actual y no el del momento de la búsqueda -->
+        <div class="flex flex-col items-end sm:min-w-[84px] sm:mr-4">
+          <span class="uppercase tracking-[1px] text-[.75rem] font-semibold text-[var(--dark-grey)] leading-none">Now</span>
+          <span class="text-[1.5rem] sm:text-[1.75rem] font-black text-[var(--dark-blue)] leading-tight">{{ weather.temperature }}°</span>
+        </div>
+      </template>
+
+      <button
+        type="button"
+        class="relative z-10 p-1 cursor-pointer text-[var(--dark-blue)] hover:text-[var(--ultra-dark-blue)]"
+        :aria-label="isFavorite ? `Remove ${city} from favorites` : `Add ${city} to favorites`"
+        :aria-pressed="isFavorite"
+        @click="favoritesStore.toggleFavorite(city)"
+      >
+        <i class="pi text-[1.25rem]" :class="isFavorite ? 'pi-heart-fill' : 'pi-heart'"></i>
+      </button>
+      <button
+        type="button"
+        class="relative z-10 p-1 cursor-pointer hover:text-[var(--dark-red)]"
+        :aria-label="`Delete ${city} from history`"
+        @click="showModal = true"
+      >
+        <i class="pi pi-trash text-[1.25rem]"></i>
+      </button>
+    </div>
+  </article>
+  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" modal-title="Delete search" modal-body="Are you sure you want to delete this search?" confirm-button-text="Yes, delete it" cancel-button-text="No, keep it" />
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import Modal from '../common/Modal.vue'
-import { getCityWeather, getWeatherIcon } from "../../services/getWeather";
+import { computed, ref } from "vue";
+import Modal from "../common/Modal.vue";
+import WeatherIcon from "../common/WeatherIcon.vue";
+import type { CitySummary } from "../../services/getWeather";
+import { useFavoritesStore } from "../../stores/useFavoritesStore";
+import { toSlug } from "../../utils/formatters";
+import { getWeather } from "../../utils/weatherCodes";
 
-const showModal = ref(false)
-const weather = ref<any>(null);
-const loading = ref(true);
 const props = defineProps<{
-  city: String;
-  date: String;
-  searchedAt: number;
+  city: string;
+  date: string;
+  weather?: CitySummary;
+  loading?: boolean;
 }>();
 
 const emit = defineEmits<{
-  (e: "delete", searchedAt: number): void;
+  (e: "delete", city: string): void;
 }>();
 
-const toggleModal = () => {
-  showModal.value = !showModal.value;
-};
+const favoritesStore = useFavoritesStore();
+const isFavorite = computed(() => favoritesStore.isFavorite(props.city));
+const showModal = ref(false);
 
-const handleDelete = () => {
-  emit("delete", props.searchedAt);
-};
-
-onMounted(async () => {
-  try {
-    loading.value = true;
-    if (!props.city) return;
-    const result = await getCityWeather(props.city as string);
-    weather.value = result;
-  } catch (e) {
-    weather.value = null;
-    console.error(e);
-  } finally {
-    loading.value = false;
-  }
-});
-
+const handleDelete = () => emit("delete", props.city);
 </script>

@@ -1,6 +1,6 @@
 <template>
   <article
-    class="bg-white w-[25%] rounded-[40px] px-10 py-8 flex justify-between items-between gap-20"
+    class="bg-white w-[25%] rounded-[40px] px-10 py-8 flex justify-between items-between gap-4"
   >
     <div class="flex flex-col">
       <header class="flex items-center gap-4">
@@ -20,7 +20,7 @@
       <div
         class="text-[var(--dark-blue)] rounded-full bg-[var(--light-blue)] px-5 py-1 mt-auto max-w-max font-bold"
       >
-        {{ weatherLabel }}
+        {{ getWeather(weatherCode, isDay).label }}
       </div>
     </div>
 
@@ -29,10 +29,12 @@
           <i class="pi pi-trash text-black text-[1.25rem] cursor-pointer hover:text-[var(--dark-red)]"></i>
         </div>
         <div class="mb-[-12px]">
-        <i
-          class="pi text-[var(--ultra-light-blue)] text-[5rem] "
-          :class="weatherIcon"
-        ></i>
+        <WeatherIcon
+          :code="weatherCode"
+          :is-day="isDay"
+          :size="80"
+          class="text-[var(--ultra-light-blue)]"
+        />
         </div>
     </div>
   </article>
@@ -40,10 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
-import {
-  getWeatherIcon,
-} from "../../services/getWeather";
+import { ref } from "vue";
+import { getWeather } from "../../utils/weatherCodes";
+import WeatherIcon from "../common/WeatherIcon.vue";
 
 import Modal from "../common/Modal.vue";
 
@@ -52,7 +53,7 @@ const props = defineProps<{
   country: string;
   temperature: number;
   weatherCode: number;
-  weatherLabel: string;
+  isDay: boolean;
 }>();
 
 const showModal = ref(false)
@@ -69,9 +70,5 @@ const handleRemove = () => {
 const toggleModal = () => {
   showModal.value = !showModal.value;
 };
-
-const weatherIcon = computed(() =>
-  getWeatherIcon(props.weatherCode)
-);
 
 </script>

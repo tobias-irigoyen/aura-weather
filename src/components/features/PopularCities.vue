@@ -9,20 +9,20 @@
         <div class="flex justify-between items-center w-full">
           <div>
             <span
-              class="text-whiteRTzw text-[.875rem] uppercase mb-0 tracking-[2px]"
-              >{{ parisWeather?.country }}</span
+              class="text-white text-[.875rem] uppercase mb-0 tracking-[2px]"
+              >France</span
             >
             <h3 class="text-white font-bold text-[2.25rem] leading-none">
-              {{ parisWeather?.city }}
+              Paris
             </h3>
             <p class="text-white text-[.875rem]">
-                {{ getWeatherLabel(parisWeather?.current.weatherCode) }}
+                {{ parisWeather ? getWeather(parisWeather.weatherCode, parisWeather.isDay).label : "" }}
             </p>
           </div>
           
           <span class="text-[3.5rem] text-white font-bold">
-              <i v-if="!kyotoWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
-              {{ parisWeather?.current.temperature }}<span v-if="parisWeather?.current.temperature">°</span>
+              <i v-if="loading" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ parisWeather?.temperature }}<span v-if="parisWeather">°</span>
               </span
             >
         </div>
@@ -34,11 +34,11 @@
         <div class="h-[92px] rounded-full overflow-hidden relative">
           <img :src="dubaiImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
-            <h3 class="text-white text-[1.5rem] font-bold">{{ dubaiWeather?.city }}</h3>
+            <h3 class="text-white text-[1.5rem] font-bold">Dubai</h3>
             <span class="text-white text-[1.125rem] font-semibold">
-              <i class="pi mr-1" :class="getWeatherIcon(dubaiWeather?.current.weatherCode)"></i>
-              <i v-if="!dubaiWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
-              {{ dubaiWeather?.current.temperature }}<span v-if="dubaiWeather?.current.temperature">°</span>
+              <WeatherIcon v-if="dubaiWeather" :code="dubaiWeather.weatherCode" :is-day="dubaiWeather.isDay" :size="20" class="inline mr-1 align-text-bottom" />
+              <i v-if="loading" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ dubaiWeather?.temperature }}<span v-if="dubaiWeather">°</span>
               </span
             >
           </div>
@@ -46,11 +46,11 @@
         <div class="h-[92px] rounded-full overflow-hidden relative">
           <img :src="kyotoImg" class="w-full h-full object-cover" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
-            <h3 class="text-white text-[1.5rem] font-bold">{{ kyotoWeather?.city }}</h3>
+            <h3 class="text-white text-[1.5rem] font-bold">Kyoto</h3>
             <span class="text-white text-[1.125rem] font-semibold">
-              <i class="pi mr-1" :class="getWeatherIcon(kyotoWeather?.current.weatherCode)"></i>
-              <i v-if="!kyotoWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
-              {{ kyotoWeather?.current.temperature }}<span v-if="kyotoWeather?.current.temperature">°</span>
+              <WeatherIcon v-if="kyotoWeather" :code="kyotoWeather.weatherCode" :is-day="kyotoWeather.isDay" :size="20" class="inline mr-1 align-text-bottom" />
+              <i v-if="loading" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
+              {{ kyotoWeather?.temperature }}<span v-if="kyotoWeather">°</span>
               </span
             >
           </div>
@@ -63,16 +63,15 @@
           <div class="flex justify-between items-center w-full">
             <div>
               <h3 class="text-white font-bold text-[2.25rem] leading-none">
-                {{ londonWeather?.city }}
+                London
               </h3>
-              <p class="text-white text-[.875rem]">
-                <i v-if="londonWeather?.current.weatherCode === undefined || londonWeather?.current.weatherCode === null" class="pi pi-spin pi-spinner text-[1rem] text-white"></i>
-                <i class="pi mr-1" :class="getWeatherIcon(londonWeather?.current.weatherCode)"></i>{{ getWeatherLabel(londonWeather?.current.weatherCode) }}
+              <p class="text-white text-[.875rem] flex items-center gap-1">
+                <template v-if="londonWeather"><WeatherIcon :code="londonWeather.weatherCode" :is-day="londonWeather.isDay" :size="16" />{{ getWeather(londonWeather.weatherCode, londonWeather.isDay).label }}</template>
               </p>
             </div>
             <span class="text-[3.5rem] text-white font-bold">
-              <i v-if="!londonWeather?.current.temperature" class="pi pi-spin pi-spinner text-[1rem] text-white mr-8"></i>
-              {{ londonWeather?.current.temperature }}<span v-if="londonWeather?.current.temperature">°</span>
+              <i v-if="loading" class="pi pi-spin pi-spinner text-[1rem] text-white mr-8"></i>
+              {{ londonWeather?.temperature }}<span v-if="londonWeather">°</span>
             </span>
           </div>
         </div>
@@ -87,28 +86,31 @@ import dubaiImg from "/popular-cities/dubai.jpg";
 import londonImg from "/popular-cities/london.jpg";
 import kyotoImg from "/popular-cities/kyoto.jpg";
 import { onMounted, ref } from "vue";
-import { getCityWeather, getWeatherIcon, getWeatherLabel  } from "../../services/getWeather";
+import WeatherIcon from "../common/WeatherIcon.vue";
+import { getCitySummaries, type CitySummary } from "../../services/getWeather";
+import { getWeather } from "../../utils/weatherCodes";
 
-const parisWeather = ref<any>(null);
-const dubaiWeather = ref<any>(null);
-const kyotoWeather = ref<any>(null);
-const londonWeather = ref<any>(null);
-
-
-
+const parisWeather = ref<CitySummary | null>(null);
+const dubaiWeather = ref<CitySummary | null>(null);
+const kyotoWeather = ref<CitySummary | null>(null);
+const londonWeather = ref<CitySummary | null>(null);
+const loading = ref(true);
 
 onMounted(async () => {
-  const [paris, dubai, kyoto, london] = await Promise.all([
-    getCityWeather("Paris"),
-    getCityWeather("Dubai"),
-    getCityWeather("Kyoto"),
-    getCityWeather("London"),
-  ]);
+  try {
+    // Las cuatro ciudades en un solo pedido
+    const [paris, dubai, kyoto, london] = await getCitySummaries(["Paris", "Dubai", "Kyoto", "London"]);
 
-  parisWeather.value = paris;
-  dubaiWeather.value = dubai;
-  kyotoWeather.value = kyoto;
-  londonWeather.value = london;
+    parisWeather.value = paris;
+    dubaiWeather.value = dubai;
+    kyotoWeather.value = kyoto;
+    londonWeather.value = london;
+  } catch (error) {
+    // Las tarjetas quedan con la foto y el nombre, sin el clima
+    console.error(error);
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 

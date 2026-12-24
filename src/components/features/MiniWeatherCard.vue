@@ -7,20 +7,32 @@
         <span class="font-black text-[1rem] text-[var(--dark-blue)]">{{ day }}</span>
       </header>
       <div class="flex flex-col gap-2 items-center justify-center">
-        <i :class="weatherIcon" class="text-[2rem] text-[var(--dark-blue)]"></i>
+        <WeatherIcon :code="weatherCode" :size="36" class="text-[var(--dark-blue)]" />
         <span class="font-black text-[1.5rem] text-black">{{ maxTemp }}°</span>
         <span class="font-semibold text-[.875rem] text-[var(--dark-grey)]">{{ minTemp }}°</span>
+        <span
+          class="flex items-center gap-1 font-semibold text-[.875rem] text-[var(--dark-blue)]"
+          title="Chance of rain"
+        >
+          <Droplet :size="14" aria-hidden="true" />
+          <span class="sr-only">Chance of rain:</span>
+          {{ rainChance === null ? "–" : `${rainChance}%` }}
+        </span>
       </div>
     </div>  
   </article>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+import { Droplet } from "@lucide/vue";
+import WeatherIcon from "../common/WeatherIcon.vue";
+
+defineProps<{
   day: string;
   maxTemp: number;
   minTemp: number;
-  weatherIcon: string;
+  weatherCode: number;
+  rainChance: number | null;
 }>();
 </script>
 <style scoped></style>

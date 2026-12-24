@@ -34,11 +34,11 @@
 import Button from './Button.vue';
 
 const props = defineProps<{
-  showModal: Boolean;
-  modalTitle: String;
-  modalBody: String;
-  confirmButtonText:{ type: String, required: true}
-  cancelButtonText: { type: String, required: true}
+  showModal: boolean;
+  modalTitle: string;
+  modalBody: string;
+  confirmButtonText: string;
+  cancelButtonText: string;
   confirmAction: () => void;
 }>();
 

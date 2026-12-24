@@ -13,7 +13,12 @@ export const useFavoritesStore = defineStore("favorites", {
   persist: {
     key: "favorite-cities",
     storage: localStorage,
-    paths: ["favorites"],
+    pick: ["favorites"],
+  },
+
+  getters: {
+    isFavorite: (state) => (city: string) =>
+      state.favorites.some((c) => c.city.toLowerCase() === city.toLowerCase()),
   },
 
   actions: {

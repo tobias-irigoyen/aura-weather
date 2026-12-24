@@ -1,21 +1,14 @@
-// src/services/weather.ts
+// src/services/getWeather.ts
+import { ApiError, getJson } from "./apiClient";
 
 // 🔹 TYPES
 export type WeatherCurrent = {
   temperature: number;
   weatherCode: number;
-  humidity?: number;
-  windSpeed?: number;
-  pressure?: number;
-};
-
-export type WeatherHourly = {
-  time: string[];
-  temperature: number[];
-  weatherCode: number[];
-  humidity?: number[];
-  windSpeed?: number[];
-  pressure?: number[];
+  isDay: boolean;
+  humidity: number;
+  windSpeed: number;
+  pressure: number;
 };
 
 export type WeatherDaily = {
@@ -23,129 +16,251 @@ export type WeatherDaily = {
   tempMax: number[];
   tempMin: number[];
   weatherCode: number[];
+  // En porcentaje. Null si la API no tiene el dato para ese día
+  rainChance: (number | null)[];
 };
 
-export type CityWeather = {
+type Location = {
   city: string;
   country: string;
   countryCode: string;
   latitude: number;
   longitude: number;
+};
+
+export type CityWeather = Location & {
   current: WeatherCurrent;
-  hourly: WeatherHourly;
   daily: WeatherDaily;
 };
 
-// 🔹 1. Obtener coordenadas + país
-const getCoordinates = async (city: string, countryCode?: string) => {
-  const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
+/** Lo justo para una tarjeta chica: temperatura e ícono. */
+export type CitySummary = {
+  city: string;
+  country: string;
+  temperature: number;
+  weatherCode: number;
+  isDay: boolean;
+};
 
-  url.searchParams.append("name", city);
-  url.searchParams.append("count", "1");
+type GeocodingResponse = {
+  results?: {
+    name: string;
+    country?: string;
+    country_code?: string;
+    latitude: number;
+    longitude: number;
+  }[];
+};
 
-  // 👉 opcional: filtrar por país si lo pasás
-  if (countryCode) {
-    url.searchParams.append("country", countryCode);
-  }
+type SummaryResponse = {
+  current: { temperature_2m: number; weather_code: number; is_day: number };
+};
 
-  const res = await fetch(url.toString());
-  const data = await res.json();
-
-  if (!data.results?.length) {
-    throw new Error(`City not found: ${city}`);
-  }
-
-  const result = data.results[0];
-
-  return {
-    latitude: result.latitude,
-    longitude: result.longitude,
-    name: result.name,
-    country: result.country,
-    countryCode: result.country_code,
+type ForecastResponse = {
+  current: {
+    temperature_2m: number;
+    weather_code: number;
+    is_day: number;
+    relative_humidity_2m: number;
+    wind_speed_10m: number;
+    pressure_msl: number;
+  };
+  daily: {
+    time: string[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    weather_code: number[];
+    precipitation_probability_max: (number | null)[];
   };
 };
 
-// 🔹 2. Obtener clima completo
-export const getCityWeather = async (
-  city: string
-): Promise<CityWeather> => {
-  const { latitude, longitude, name, country, countryCode } =
-    await getCoordinates(city);
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
-  const res = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&hourly=temperature_2m,weathercode,relativehumidity_2m,windspeed_10m,pressure_msl&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto`
+// La API actualiza el clima actual cada 15 minutos: pedirlo más seguido no trae nada nuevo
+const WEATHER_TTL = 10 * 60 * 1000;
+
+/** La búsqueda funcionó, pero no hay ninguna ciudad con ese nombre. */
+export class CityNotFoundError extends Error {
+  constructor(city: string) {
+    super(`City not found: ${city}`);
+    this.name = "CityNotFoundError";
+  }
+}
+
+/** Mensaje para mostrar según lo que haya fallado. */
+export const getErrorMessage = (error: unknown): string =>
+  error instanceof CityNotFoundError
+    ? "This city does not exist"
+    : "The weather service is not responding. Please try again.";
+
+// 🔹 1. Obtener coordenadas + país
+// Una ciudad no cambia de lugar, así que sus coordenadas se guardan en el navegador
+// y se piden una sola vez.
+
+const LOCATIONS_KEY = "city-locations";
+
+// Las ciudades populares de la Home ya vienen resueltas
+const defaultLocations: Record<string, Location> = {
+  paris: { city: "Paris", country: "France", countryCode: "FR", latitude: 48.85341, longitude: 2.3488 },
+  dubai: { city: "Dubai", country: "United Arab Emirates", countryCode: "AE", latitude: 25.07725, longitude: 55.30927 },
+  kyoto: { city: "Kyoto", country: "Japan", countryCode: "JP", latitude: 35.02107, longitude: 135.75385 },
+  london: { city: "London", country: "United Kingdom", countryCode: "GB", latitude: 51.50853, longitude: -0.12574 },
+};
+
+const readLocations = (): Record<string, Location> => {
+  try {
+    return JSON.parse(localStorage.getItem(LOCATIONS_KEY) ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
+
+const locations = new Map(Object.entries({ ...defaultLocations, ...readLocations() }));
+
+const saveLocation = (key: string, location: Location) => {
+  locations.set(key, location);
+  try {
+    localStorage.setItem(LOCATIONS_KEY, JSON.stringify(Object.fromEntries(locations)));
+  } catch {
+    // Sin espacio o sin permiso para guardar: queda en memoria hasta recargar
+  }
+};
+
+// "New York", "new-york" (en la URL) y " new  york " son la misma búsqueda
+const toKey = (city: string) => city.toLowerCase().replace(/[-\s]+/g, " ").trim();
+
+const getLocation = async (city: string): Promise<Location> => {
+  const key = toKey(city);
+  const saved = locations.get(key);
+  if (saved) return saved;
+
+  // La API no busca con menos de 2 letras
+  if (key.length < 2) throw new CityNotFoundError(city);
+
+  const params = new URLSearchParams({ name: city.trim(), count: "1" });
+  const data = await getJson<GeocodingResponse>(`${GEOCODING_URL}?${params}`);
+
+  const result = data.results?.[0];
+  if (!result) throw new CityNotFoundError(city);
+
+  const location = {
+    city: result.name,
+    country: result.country ?? "",
+    countryCode: result.country_code ?? "",
+    latitude: result.latitude,
+    longitude: result.longitude,
+  };
+  saveLocation(key, location);
+
+  // También con su nombre oficial: si se busca "nueva york", "New York" ya queda resuelta
+  const officialKey = toKey(location.city);
+  if (!locations.has(officialKey)) saveLocation(officialKey, location);
+
+  return location;
+};
+
+// 🔹 2. Obtener clima completo de una ciudad (búsqueda y detalle)
+export const getCityWeather = async (city: string): Promise<CityWeather> => {
+  const location = await getLocation(city);
+
+  const params = new URLSearchParams({
+    latitude: String(location.latitude),
+    longitude: String(location.longitude),
+    current: "temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m,pressure_msl",
+    daily: "temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",
+    forecast_days: "7",
+    timezone: "auto",
+  });
+  const { current, daily } = await getJson<ForecastResponse>(
+    `${FORECAST_URL}?${params}`,
+    WEATHER_TTL
   );
 
-  const data = await res.json();
-
   return {
-    city: name,
-    country,
-    countryCode,
-    latitude,
-    longitude,
+    ...location,
 
     current: {
-      temperature: data.current_weather.temperature,
-      weatherCode: data.current_weather.weathercode,
-      humidity: data.hourly.relativehumidity_2m?.[0], // Primer valor de humedad
-      windSpeed: data.hourly.windspeed_10m?.[0],      // Primer valor de velocidad del viento
-      pressure: data.hourly.pressure_msl?.[0],        // Primer valor de presión
-    },
-
-    hourly: {
-      time: data.hourly.time,
-      temperature: data.hourly.temperature_2m,
-      weatherCode: data.hourly.weathercode,
-      humidity: data.hourly.relativehumidity_2m,
-      windSpeed: data.hourly.windspeed_10m,
-      pressure: data.hourly.pressure_msl,
+      temperature: current.temperature_2m,
+      weatherCode: current.weather_code,
+      isDay: current.is_day === 1,
+      humidity: current.relative_humidity_2m,
+      windSpeed: current.wind_speed_10m,
+      pressure: current.pressure_msl,
     },
 
     daily: {
-      time: data.daily.time,
-      tempMax: data.daily.temperature_2m_max,
-      tempMin: data.daily.temperature_2m_min,
-      weatherCode: data.daily.weathercode,
+      time: daily.time,
+      tempMax: daily.temperature_2m_max,
+      tempMin: daily.temperature_2m_min,
+      weatherCode: daily.weather_code,
+      rainChance: daily.precipitation_probability_max,
     },
   };
 };
 
-// 3. Mapear códigos de clima → iconos (PrimeIcons)
-export const getWeatherIcon = (code: number): string => {
-  // Manejar caso de código inválido o undefined
-  if (code === undefined || code === null) {
-    console.warn('Weather code is undefined or null, using default icon');
-    return "pi pi-question";
+// 🔹 3. Obtener temperatura e ícono de varias ciudades (Home, favoritos e historial)
+// Van todas en un solo pedido. El resultado respeta el orden de la lista, con null
+// en las ciudades que no se pudieron encontrar.
+const summaries = new Map<string, { data: CitySummary; expiresAt: number }>();
+
+export const getCitySummaries = async (cities: string[]): Promise<(CitySummary | null)[]> => {
+  const found = await Promise.all(
+    cities.map((city) =>
+      getLocation(city).catch((error) => {
+        if (error instanceof CityNotFoundError || error instanceof ApiError) return null;
+        throw error;
+      })
+    )
+  );
+
+  const getId = ({ latitude, longitude }: Location) => `${latitude},${longitude}`;
+  const isFresh = (location: Location) =>
+    (summaries.get(getId(location))?.expiresAt ?? 0) > Date.now();
+
+  // Solo se piden las que faltan, y una vez cada una
+  const missing = new Map<string, Location>();
+  for (const location of found) {
+    if (location && !isFresh(location)) missing.set(getId(location), location);
   }
-  
-  // Códigos WMO (World Meteorological Organization) - usando iconos básicos que existen
-  if (code === 0) return "pi pi-sun";                    // Clear sky
-  if (code === 1) return "pi pi-sun";                  // Mainly clear
-  if (code === 2) return "pi pi-cloud";                  // Partly cloudy
-  if (code === 3) return "pi pi-cloud";                  // Overcast
-  if (code >= 45 && code <= 48) return "pi pi-cloud";     // Fog and rime fog
-  if (code >= 51 && code <= 55) return "pi pi-bolt";     // Drizzle
-  if (code >= 56 && code <= 67) return "pi pi-bolt";     // Freezing Drizzle and Rain
-  if (code >= 71 && code <= 77) return "pi pi-cloud";     // Snow fall
-  if (code >= 80 && code <= 82) return "pi pi-bolt";     // Rain showers
-  if (code >= 85 && code <= 86) return "pi pi-cloud";     // Snow showers slight and heavy
-  if (code === 95) return "pi pi-bolt";                  // Thunderstorm
-  if (code >= 96 && code <= 99) return "pi pi-bolt";       // Thunderstorm with hail
-  
-  // Fallback para códigos no manejados
-  console.warn(`Unhandled weather code: ${code}, using default icon`);
-  return "pi pi-cloud";
+
+  if (missing.size) {
+    const list = [...missing.values()];
+    const params = new URLSearchParams({
+      latitude: list.map(({ latitude }) => latitude).join(","),
+      longitude: list.map(({ longitude }) => longitude).join(","),
+      current: "temperature_2m,weather_code,is_day",
+    });
+    const response = await getJson<SummaryResponse | SummaryResponse[]>(
+      `${FORECAST_URL}?${params}`
+    );
+
+    // Con una sola ciudad, la API devuelve un objeto en lugar de una lista
+    const results = Array.isArray(response) ? response : [response];
+    list.forEach((location, index) => {
+      const result = results[index];
+      if (!result) return;
+
+      summaries.set(getId(location), {
+        data: {
+          city: location.city,
+          country: location.country,
+          temperature: result.current.temperature_2m,
+          weatherCode: result.current.weather_code,
+          isDay: result.current.is_day === 1,
+        },
+        expiresAt: Date.now() + WEATHER_TTL,
+      });
+    });
+  }
+
+  return found.map((location) => (location && summaries.get(getId(location))?.data) ?? null);
 };
 
-// 4. (Opcional) Texto descriptivo del clima
-export const getWeatherLabel = (code: number): string => {
-  if (code === 0) return "Sunny";
-  if (code === 1) return "Sunny";
-  if (code === 2) return "Cloudy";
-  if (code === 3) return "Cloudy";
-  if (code < 70) return "Rainy";
-  if (code < 80) return "Snow";
-  return "Storm";
+/** Una sola ciudad. A diferencia de la lista, avisa con un error si no existe. */
+export const getCitySummary = async (city: string): Promise<CitySummary> => {
+  await getLocation(city);
+  const [summary] = await getCitySummaries([city]);
+  if (!summary) throw new ApiError(`There is no weather data for ${city}`);
+  return summary;
 };

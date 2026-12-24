@@ -8,6 +8,6 @@ defineProps<{
     isLink?: boolean;
     content: string;
     href?: string;
-    action?: Function
+    action?: () => void
 }>();
 </script>
