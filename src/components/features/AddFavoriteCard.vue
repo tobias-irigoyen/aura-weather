@@ -13,7 +13,7 @@
       <span class="flex items-center justify-center w-[60px] h-[60px] rounded-full bg-white group-hover:bg-[var(--dark-blue)] transition-colors duration-200">
         <i class="pi pi-plus text-[var(--dark-blue)] group-hover:text-white transition-colors duration-200"></i>
       </span>
-      <span class="font-bold text-[var(--ultra-dark-grey)]">Add New City</span>
+      <span class="font-bold text-[var(--ultra-dark-grey)]">{{ t('favorites.addNew') }}</span>
     </button>
 
     <form
@@ -22,14 +22,14 @@
       @submit.prevent="add()"
       @keydown.esc="close"
     >
-      <label for="new-favorite" class="font-black text-[1.25rem]">Add a city</label>
+      <label for="new-favorite" class="font-black text-[1.25rem]">{{ t('favorites.addTitle') }}</label>
 
       <div class="relative">
         <CityInput
           id="new-favorite"
           ref="input"
           v-model="name"
-          placeholder="City name"
+          :placeholder="t('favorites.cityName')"
           class="w-full rounded-full bg-[var(--ultra-light-blue)] px-5 py-3 border-2 border-transparent focus:outline-0 focus:border-[var(--dark-blue)]"
           :readonly="loading"
           :aria-invalid="error !== ''"
@@ -39,7 +39,7 @@
         />
       </div>
 
-      <p id="new-favorite-error" role="alert" class="min-h-[2.5rem] px-2 text-[.875rem] text-[var(--dark-red)]">{{ error }}</p>
+      <p id="new-favorite-error" role="alert" class="min-h-[2.5rem] px-2 text-[.875rem] text-[var(--dark-red)]">{{ error && t(error, { city: cityName(repeatedCity) }) }}</p>
 
       <div class="flex items-center gap-2">
         <button
@@ -47,15 +47,15 @@
           class="flex-1 rounded-full py-2 border-2 border-[var(--dark-blue)] bg-[var(--dark-blue)] text-white font-semibold cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200 disabled:opacity-50 disabled:cursor-default"
           :disabled="loading || !name.trim()"
         >
-          <i v-if="loading" class="pi pi-spin pi-spinner" role="img" aria-label="Adding"></i>
-          <template v-else>Add</template>
+          <i v-if="loading" class="pi pi-spin pi-spinner" role="img" :aria-label="t('favorites.adding')"></i>
+          <template v-else>{{ t('favorites.submit') }}</template>
         </button>
         <button
           type="button"
           class="flex-1 rounded-full py-2 border-2 border-[var(--red)] text-[var(--red)] font-semibold cursor-pointer hover:bg-[var(--red)] hover:text-white transition-colors duration-200"
           @click="close"
         >
-          Cancel
+          {{ t('favorites.cancel') }}
         </button>
       </div>
     </form>
@@ -64,7 +64,8 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref } from "vue";
-import { getCitySummary, getErrorMessage, saveCity, type CitySuggestion, type CitySummary } from "../../services/getWeather";
+import { getCitySummary, getErrorKey, saveCity, type CitySuggestion, type CitySummary } from "../../services/getWeather";
+import { useLocale } from "../../composables/useLocale";
 import CityInput from "../common/CityInput.vue";
 import { useFavoritesStore } from "../../stores/useFavoritesStore";
 
@@ -72,13 +73,16 @@ const emit = defineEmits<{
   (e: "add", weather: CitySummary): void;
 }>();
 
+const { t, cityName } = useLocale();
 const favoritesStore = useFavoritesStore();
 const openButton = ref<HTMLButtonElement | null>(null);
 const input = ref<InstanceType<typeof CityInput> | null>(null);
 const isOpen = ref(false);
 const loading = ref(false);
 const name = ref("");
+// Clave del texto, para que cambie junto con el idioma
 const error = ref("");
+const repeatedCity = ref("");
 
 // Si se cancela mientras se busca la ciudad, la respuesta que llegue después no cuenta
 let currentRequest = 0;
@@ -99,8 +103,8 @@ const close = async () => {
   openButton.value?.focus({ preventScroll: true });
 };
 
-const showError = (message: string) => {
-  error.value = message;
+const showError = (key: string) => {
+  error.value = key;
   input.value?.select();
 };
 
@@ -118,14 +122,15 @@ const add = async (selected?: CitySuggestion) => {
 
     // Se compara con el nombre oficial: "nueva york" y "New York" son la misma ciudad
     if (favoritesStore.isFavorite(weather.city)) {
-      showError(`${weather.city} is already in your favorites.`);
+      repeatedCity.value = weather.city;
+      showError("favorites.alreadyAdded");
       return;
     }
 
     emit("add", weather);
     await close();
   } catch (err) {
-    if (request === currentRequest) showError(getErrorMessage(err));
+    if (request === currentRequest) showError(getErrorKey(err));
   } finally {
     if (request === currentRequest) loading.value = false;
   }

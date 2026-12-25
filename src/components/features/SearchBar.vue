@@ -9,19 +9,19 @@
         ref="input"
         v-model="searchText"
         class="w-full py-2.5 sm:py-[14px] px-3 sm:px-[16px] focus:outline-0"
-        placeholder="Search for a city..."
-        aria-label="Search for a city"
+        :placeholder="t('search.placeholder')"
+        :aria-label="t('search.label')"
         @select="handleSearch"
       />
 
       <button
         type="submit"
-        aria-label="Search"
+        :aria-label="t('search.submit')"
         class="bg-[var(--dark-blue)] text-white shrink-0 size-11 sm:size-auto sm:px-10 sm:py-3 rounded-full uppercase font-semibold text-[.875rem] cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
       >
         <i v-if="loading" class="pi pi-spin pi-spinner"></i>
         <template v-else>
-          <span class="hidden sm:inline">Search</span>
+          <span class="hidden sm:inline">{{ t('search.submit') }}</span>
           <span class="sm:hidden"><i class="pi pi-search"></i></span>
         </template>
       </button>
@@ -31,8 +31,11 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import type { CitySuggestion } from "../../services/getWeather";
 import CityInput from "../common/CityInput.vue";
+
+const { t } = useI18n();
 
 const props = defineProps<{
   // Recibe un texto o una ciudad elegida de las sugerencias, y avisa si la encontró

@@ -10,7 +10,7 @@
   >
     <div class="flex flex-col gap-4 items-center justify-center">
       <header class="flex flex-start items-center gap-4">
-        <span class="font-black text-[1rem]">{{ isToday ? "TODAY" : day }}</span>
+        <span class="font-black text-[1rem] uppercase">{{ isToday ? t('detail.today') : formatDate(date, { weekday: 'short' }) }}</span>
       </header>
       <div class="flex flex-col gap-2 items-center justify-center">
         <WeatherIcon :code="weatherCode" class="size-9" />
@@ -18,10 +18,10 @@
         <span class="font-semibold text-[.875rem]" :class="isToday ? 'text-white/85' : 'text-[var(--dark-grey)]'">{{ minTemp }}°</span>
         <span
           class="flex items-center gap-1 font-semibold text-[.875rem]"
-          title="Chance of rain"
+          :title="t('detail.rainChance')"
         >
           <Droplet :size="14" aria-hidden="true" />
-          <span class="sr-only">Chance of rain:</span>
+          <span class="sr-only">{{ t('detail.rainChance') }}:</span>
           {{ rainChance === null ? "–" : `${rainChance}%` }}
         </span>
       </div>
@@ -31,10 +31,13 @@
 
 <script setup lang="ts">
 import { Droplet } from "@lucide/vue";
+import { useLocale } from "../../composables/useLocale";
 import WeatherIcon from "../common/WeatherIcon.vue";
 
+const { t, formatDate } = useLocale();
+
 defineProps<{
-  day: string;
+  date: Date;
   maxTemp: number;
   minTemp: number;
   weatherCode: number;

@@ -21,6 +21,7 @@
 
 - 🔎 **Search by city** to see its temperature and conditions, with different icons for day and night.
 - ⌨️ **Find it as you type:** suggestions show the region and country, so you can tell Paris, France from Paris, Texas.
+- 🗣️ **Use it in English or Spanish:** pick the language in the menu. City names, dates and numbers change too.
 - 🌐 **Search in your language:** "Londres" finds London, in English, Spanish or your browser's language.
 - 📅 **Plan the week** with a 7-day forecast: highs, lows and chance of rain.
 - 💨 **Check the details:** humidity, wind speed and pressure.
@@ -32,7 +33,7 @@ Favorites and searches are saved in your browser, so there is no account to crea
 
 ## 🚀 Getting started
 
-You need [Node.js](https://nodejs.org) 20.19 or later in the 20.x line, or 22.12 or later. No API key is required.
+You need [Node.js](https://nodejs.org) 22.12 or later. No API key is required.
 
 ```bash
 git clone https://github.com/tobias-irigoyen/weather-checker
@@ -68,6 +69,8 @@ This logic lives in [`src/services/getWeather.ts`](src/services/getWeather.ts) a
 src/
 ├── assets/       Icons and images
 ├── components/   Weather cards, search, modal, header and footer
+├── composables/  Language, city names, dates and numbers
+├── i18n/         Language settings and texts in English and Spanish
 ├── router/       Page routes
 ├── services/     Open-Meteo client and request cache
 ├── stores/       Favorites and recent searches
@@ -75,7 +78,7 @@ src/
 └── views/        Home, Detail, Favorites and History
 ```
 
-**Also used:** [Pinia](https://pinia.vuejs.org) for saved data, [Vue Router](https://router.vuejs.org) for navigation, and [Lucide](https://lucide.dev) and [PrimeIcons](https://primevue.org/icons) for icons.
+**Also used:** [Pinia](https://pinia.vuejs.org) for saved data, [Vue Router](https://router.vuejs.org) for navigation, [Vue I18n](https://vue-i18n.intlify.dev) for translations, and [Lucide](https://lucide.dev) and [PrimeIcons](https://primevue.org/icons) for icons.
 
 ## 📄 License
 

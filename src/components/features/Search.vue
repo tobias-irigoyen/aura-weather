@@ -2,7 +2,7 @@
   <SearchBar class="mt-[32px] mb-[50px]" :search="search" />
 
   <div v-if="error">
-    <p>{{ error }}</p>
+    <p>{{ t(error) }}</p>
   </div>
   
   <div v-else-if="loading">
@@ -17,8 +17,8 @@
       :temperature="weather.current.temperature" 
       :weatherCode="weather.current.weatherCode" 
       :isDay="weather.current.isDay" 
-      :date="formatDate(new Date())" 
-      :country="weather.country" 
+      :date="formatLongDate(new Date())" 
+      :country="countryName(weather.countryCode, weather.country)" 
       :show-details-button="true" 
     />
   </div>
@@ -28,15 +28,17 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { getCityWeather, getErrorMessage, saveCity, type CitySuggestion, type CityWeather } from "../../services/getWeather";
+import { getCityWeather, getErrorKey, saveCity, type CitySuggestion, type CityWeather } from "../../services/getWeather";
 import CurrentWeatherCard from "./CurrentWeatherCard.vue";
 import SearchBar from "./SearchBar.vue";
 import SkeletonWeatherCard from "./SkeletonWeatherCard.vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
 import RecentSearches from "./RecentSearches.vue";
+import { useLocale } from "../../composables/useLocale";
 import { toSlug } from "../../utils/formatters";
 
 
+const { t, countryName, formatLongDate } = useLocale();
 const recentStore = useRecentSearchesStore();
 const weather = ref<CityWeather | null>(null);
 const loading = ref(false);
@@ -58,7 +60,7 @@ const search = async (query: string | CitySuggestion): Promise<boolean> => {
     const result = await getCityWeather(city);
     if (currentSearch !== lastSearch) return false;
 
-    citySlug.value = toSlug(city);
+    citySlug.value = toSlug(result.city);
     weather.value = result;
     recentStore.addSearch(result.city);
     return true;
@@ -66,7 +68,7 @@ const search = async (query: string | CitySuggestion): Promise<boolean> => {
     if (currentSearch !== lastSearch) return false;
 
     weather.value = null;
-    error.value = getErrorMessage(err);
+    error.value = getErrorKey(err);
     return false;
   } finally {
     if (currentSearch === lastSearch) loading.value = false;
@@ -74,13 +76,4 @@ const search = async (query: string | CitySuggestion): Promise<boolean> => {
 };
 
 const handleSearchFromHistory = (city: string) => search(city);
-
-const formatDate = (date: Date) => {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
-};
 </script>

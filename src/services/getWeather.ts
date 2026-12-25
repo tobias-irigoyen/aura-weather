@@ -1,4 +1,5 @@
 // src/services/getWeather.ts
+import { i18n, type Locale } from "../i18n";
 import { ApiError, getJson } from "./apiClient";
 
 // 🔹 TYPES
@@ -21,11 +22,15 @@ export type WeatherDaily = {
 };
 
 type Location = {
+  // Nombre en inglés. Identifica a la ciudad en favoritos, historial y URL
   city: string;
   country: string;
   countryCode: string;
   latitude: number;
   longitude: number;
+  id?: number;
+  // Nombre en otros idiomas, a medida que hacen falta
+  names?: Partial<Record<Locale, string>>;
 };
 
 export type CityWeather = Location & {
@@ -37,6 +42,7 @@ export type CityWeather = Location & {
 export type CitySummary = {
   city: string;
   country: string;
+  countryCode: string;
   temperature: number;
   weatherCode: number;
   isDay: boolean;
@@ -94,9 +100,16 @@ const MAX_SUGGESTIONS = 6;
 // La API solo encuentra los nombres del idioma que se le pide: en inglés, "Londres" es la de
 // Catamarca. Por eso se busca en inglés, en español y en el idioma del navegador
 const APP_LANGUAGE = "en";
-const SEARCH_LANGUAGES = [
-  ...new Set([APP_LANGUAGE, "es", ...navigator.languages.map((tag) => tag.split("-")[0].toLowerCase())]),
-].slice(0, 3);
+// Primero va el idioma elegido, que es en el que se muestran las sugerencias.
+const getSearchLanguages = () =>
+  [
+    ...new Set([
+      i18n.global.locale.value,
+      APP_LANGUAGE,
+      "es",
+      ...navigator.languages.map((tag) => tag.split("-")[0].toLowerCase()),
+    ]),
+  ].slice(0, 3);
 
 /** La búsqueda funcionó, pero no hay ninguna ciudad con ese nombre. */
 export class CityNotFoundError extends Error {
@@ -106,25 +119,25 @@ export class CityNotFoundError extends Error {
   }
 }
 
-/** Mensaje para mostrar según lo que haya fallado. */
-export const getErrorMessage = (error: unknown): string =>
+/** Clave del texto para mostrar según lo que haya fallado. */
+export const getErrorKey = (error: unknown): string =>
   error instanceof CityNotFoundError
-    ? "City not found"
-    : "The weather service is not responding. Please try again.";
+    ? "errors.cityNotFound"
+    : "errors.service";
 
 // 🔹 1. Obtener coordenadas + país
 // Una ciudad no cambia de lugar, así que sus coordenadas se guardan en el navegador
 // y se piden una sola vez.
 
-// La versión cambia cuando lo guardado deja de servir (la 1 solo buscaba en inglés)
-const LOCATIONS_KEY = "city-locations-v2";
+// La versión cambia cuando lo guardado deja de servir (la 2 no tenía el id)
+const LOCATIONS_KEY = "city-locations-v3";
 
 // Las ciudades populares de la Home ya vienen resueltas
 const defaultLocations: Record<string, Location> = {
-  paris: { city: "Paris", country: "France", countryCode: "FR", latitude: 48.85341, longitude: 2.3488 },
-  dubai: { city: "Dubai", country: "United Arab Emirates", countryCode: "AE", latitude: 25.07725, longitude: 55.30927 },
-  kyoto: { city: "Kyoto", country: "Japan", countryCode: "JP", latitude: 35.02107, longitude: 135.75385 },
-  london: { city: "London", country: "United Kingdom", countryCode: "GB", latitude: 51.50853, longitude: -0.12574 },
+  paris: { city: "Paris", country: "France", countryCode: "FR", latitude: 48.85341, longitude: 2.3488, names: { es: "París" } },
+  dubai: { city: "Dubai", country: "United Arab Emirates", countryCode: "AE", latitude: 25.07725, longitude: 55.30927, names: { es: "Dubái" } },
+  kyoto: { city: "Kyoto", country: "Japan", countryCode: "JP", latitude: 35.02107, longitude: 135.75385, names: { es: "Kioto" } },
+  london: { city: "London", country: "United Kingdom", countryCode: "GB", latitude: 51.50853, longitude: -0.12574, names: { es: "Londres" } },
 };
 
 const readLocations = (): Record<string, Location> => {
@@ -169,13 +182,13 @@ const searchIn = async (language: string, name: string, count: number): Promise<
  */
 const findCities = async (text: string, count = 20): Promise<CitySuggestion[]> => {
   const responses = await Promise.allSettled(
-    SEARCH_LANGUAGES.map((language) => searchIn(language, text, count))
+    getSearchLanguages().map((language) => searchIn(language, text, count))
   );
   // Si falla un idioma, alcanza con los demás
   const found = responses.flatMap((response) => (response.status === "fulfilled" ? [response.value] : []));
   if (!found.length) throw (responses[0] as PromiseRejectedResult).reason;
 
-  // La misma ciudad puede venir en varios idiomas: queda el primero, que es el inglés
+  // La misma ciudad puede venir en varios idiomas: queda el primero, que es el elegido
   const unique = new Map<number, CitySuggestion>();
   for (const city of found.flat()) if (!unique.has(city.id)) unique.set(city.id, city);
 
@@ -187,18 +200,27 @@ const findCities = async (text: string, count = 20): Promise<CitySuggestion[]> =
   return [...unique.values()].sort((a, b) => getScore(b) - getScore(a));
 };
 
-/** La misma ciudad con su nombre en inglés, que es el idioma de la app. */
-const translate = async (city: CitySuggestion): Promise<CitySuggestion> => {
-  if (!city.language || city.language === APP_LANGUAGE) return city;
-
-  const params = new URLSearchParams({ id: String(city.id), language: APP_LANGUAGE });
-  return getJson<CitySuggestion>(`${CITY_URL}?${params}`, CITIES_TTL);
+const getCityById = async (id: number, language: string): Promise<CitySuggestion> => {
+  const params = new URLSearchParams({ id: String(id), language });
+  const city = await getJson<CitySuggestion>(`${CITY_URL}?${params}`, CITIES_TTL);
+  return { ...city, language };
 };
 
-/** Sugerencias para mostrar mientras se escribe, sin repetir las que se verían iguales. */
+/** La misma ciudad en otro idioma. Las que se guardan van siempre en inglés. */
+const translate = async (city: CitySuggestion, language: string = APP_LANGUAGE): Promise<CitySuggestion> =>
+  !city.language || city.language === language ? city : getCityById(city.id, language);
+
+/**
+ * Sugerencias para mostrar mientras se escribe, sin repetir las que se verían iguales. Van en el
+ * idioma elegido, aunque se haya escrito en otro: en español, "london" sugiere "Londres".
+ */
 export const searchCities = async (text: string): Promise<CitySuggestion[]> => {
+  const language = i18n.global.locale.value;
+  const cities = (await findCities(text)).slice(0, MAX_SUGGESTIONS + 2);
+  const translated = await Promise.all(cities.map((city) => translate(city, language).catch(() => city)));
+
   const unique = new Map<string, CitySuggestion>();
-  for (const city of await findCities(text)) {
+  for (const city of translated) {
     const id = [city.name, city.admin1, city.country].join("|");
     if (!unique.has(id)) unique.set(id, city);
   }
@@ -211,6 +233,7 @@ const toLocation = (result: CitySuggestion, city = result.name): Location => ({
   countryCode: result.country_code ?? "",
   latitude: result.latitude,
   longitude: result.longitude,
+  id: result.id,
 });
 
 const isSamePlace = (a: Location, b: Location) =>
@@ -285,6 +308,25 @@ const getLocation = async (city: string): Promise<Location> => {
 
   saveLocation(key, location);
   return location;
+};
+
+/** Nombre ya guardado de una ciudad en otro idioma, si está. */
+export const getSavedCityName = (city: string, language: Locale): string | undefined =>
+  locations.get(toKey(city))?.names?.[language];
+
+/** Nombre de una ciudad en otro idioma. Se pide una sola vez y queda guardado. */
+export const getCityNameIn = async (city: string, language: Locale): Promise<string> => {
+  const location = await getLocation(city);
+  const saved = location.names?.[language];
+  if (saved) return saved;
+  if (!location.id) return location.city;
+
+  const translated = await getCityById(location.id, language);
+  const qualifier = location.city.includes(",") ? getQualifier(translated) : "";
+  const name = qualifier ? `${translated.name}, ${qualifier}` : translated.name;
+
+  saveLocation(toKey(city), { ...location, names: { ...location.names, [language]: name } });
+  return name;
 };
 
 // 🔹 2. Obtener clima completo de una ciudad (búsqueda y detalle)
@@ -372,6 +414,7 @@ export const getCitySummaries = async (cities: string[]): Promise<(CitySummary |
         data: {
           city: location.city,
           country: location.country,
+          countryCode: location.countryCode,
           temperature: result.current.temperature_2m,
           weatherCode: result.current.weather_code,
           isDay: result.current.is_day === 1,

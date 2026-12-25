@@ -22,7 +22,7 @@
       class="absolute left-0 right-0 top-full mt-2 z-50 max-h-[320px] overflow-y-auto rounded-3xl border-2 border-[var(--light-blue)] bg-white p-2 text-left shadow-lg"
       @mousedown.prevent
     >
-      <ul v-if="cities.length" :id="listId" role="listbox" aria-label="Cities">
+      <ul v-if="cities.length" :id="listId" role="listbox" :aria-label="t('search.suggestions')">
         <li
           v-for="(city, index) in cities"
           :id="`${listId}-${index}`"
@@ -41,16 +41,19 @@
           </span>
         </li>
       </ul>
-      <p v-else role="status" class="px-4 py-2 text-[var(--dark-grey)]">City not found</p>
+      <p v-else role="status" class="px-4 py-2 text-[var(--dark-grey)]">{{ t('errors.cityNotFound') }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId } from "vue";
+import { useLocale } from "../../composables/useLocale";
 import { searchCities, type CitySuggestion } from "../../services/getWeather";
 
 defineOptions({ inheritAttrs: false });
+
+const { t, countryName } = useLocale();
 
 const text = defineModel<string>({ required: true });
 const emit = defineEmits<{
@@ -148,8 +151,8 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 };
 
-const getRegion = ({ name, admin1, country }: CitySuggestion) =>
-  [admin1 === name ? "" : admin1, country].filter(Boolean).join(", ");
+const getRegion = ({ name, admin1, country, country_code }: CitySuggestion) =>
+  [admin1 === name ? "" : admin1, countryName(country_code, country)].filter(Boolean).join(", ");
 
 defineExpose({
   focus: () => input.value?.focus(),

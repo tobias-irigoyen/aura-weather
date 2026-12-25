@@ -15,10 +15,10 @@
           <router-link
             :to="{ name: 'details', params: { slug: toSlug(city) } }"
             class="focus:outline-0 after:absolute after:inset-0 after:rounded-[40px]"
-          >{{ city }}</router-link>
+          >{{ cityName(city) }}</router-link>
         </h4>
         <p class="text-[var(--dark-grey)] text-[.875rem]">
-          <template v-if="weather?.country">{{ weather.country }} · </template>{{ date }}
+          <template v-if="weather">{{ countryName(weather.countryCode, weather.country) }} · </template>{{ date }}
         </p>
       </div>
     </div>
@@ -26,19 +26,19 @@
     <div class="flex items-center justify-end gap-3 sm:gap-4 w-full sm:w-auto pl-[3.25rem] sm:pl-0 shrink-0">
       <template v-if="weather">
         <span class="hidden md:block rounded-full bg-[var(--light-blue)] text-[var(--dark-blue)] font-bold px-5 py-1">
-          {{ getWeather(weather.weatherCode, weather.isDay).label }}
+          {{ t(getWeather(weather.weatherCode, weather.isDay).label) }}
         </span>
-        <!-- "Now" aclara que es el clima actual y no el del momento de la búsqueda -->
+        <!-- "Ahora" aclara que es el clima actual y no el del momento de la búsqueda -->
         <div class="flex items-baseline sm:items-end sm:flex-col gap-2 sm:gap-0 mr-auto sm:min-w-[84px] sm:mr-4">
-          <span class="uppercase tracking-[1px] text-[.75rem] font-semibold text-[var(--dark-grey)] leading-none">Now</span>
-          <span class="text-[1.5rem] sm:text-[1.75rem] font-black text-[var(--dark-blue)] leading-tight">{{ weather.temperature }}°</span>
+          <span class="uppercase tracking-[1px] text-[.75rem] font-semibold text-[var(--dark-grey)] leading-none">{{ t('history.now') }}</span>
+          <span class="text-[1.5rem] sm:text-[1.75rem] font-black text-[var(--dark-blue)] leading-tight">{{ formatNumber(weather.temperature) }}°</span>
         </div>
       </template>
 
       <button
         type="button"
         class="relative z-10 p-1 cursor-pointer text-[var(--dark-blue)] hover:text-[var(--ultra-dark-blue)]"
-        :aria-label="isFavorite ? `Remove ${city} from favorites` : `Add ${city} to favorites`"
+        :aria-label="t(isFavorite ? 'favorites.remove' : 'favorites.add', { city: cityName(city) })"
         :aria-pressed="isFavorite"
         @click="favoritesStore.toggleFavorite(city)"
       >
@@ -47,14 +47,14 @@
       <button
         type="button"
         class="relative z-10 p-1 cursor-pointer hover:text-[var(--dark-red)]"
-        :aria-label="`Delete ${city} from history`"
+        :aria-label="t('history.remove', { city: cityName(city) })"
         @click="showModal = true"
       >
         <i class="pi pi-trash text-[1.25rem]"></i>
       </button>
     </div>
   </article>
-  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" modal-title="Delete search" modal-body="Are you sure you want to delete this search?" confirm-button-text="Yes, delete it" cancel-button-text="No, keep it" />
+  <Modal :show-modal="showModal" :confirm-action="handleDelete" @close="showModal = false" :modal-title="t('history.modalTitle')" :modal-body="t('history.modalBody')" :confirm-button-text="t('common.confirmDelete')" :cancel-button-text="t('common.cancelDelete')" />
 </template>
 
 <script setup lang="ts">
@@ -62,9 +62,12 @@ import { computed, ref } from "vue";
 import Modal from "../common/Modal.vue";
 import WeatherIcon from "../common/WeatherIcon.vue";
 import type { CitySummary } from "../../services/getWeather";
+import { useLocale } from "../../composables/useLocale";
 import { useFavoritesStore } from "../../stores/useFavoritesStore";
 import { toSlug } from "../../utils/formatters";
 import { getWeather } from "../../utils/weatherCodes";
+
+const { t, cityName, countryName, formatNumber } = useLocale();
 
 const props = defineProps<{
   city: string;
