@@ -20,6 +20,7 @@
 ## ✨ Features
 
 - 🔎 **Search by city** to see its temperature and conditions, with different icons for day and night.
+- ⌨️ **Find it as you type:** suggestions show the region and country, so you can tell Paris, France from Paris, Texas.
 - 📅 **Plan the week** with a 7-day forecast: highs, lows and chance of rain.
 - 💨 **Check the details:** humidity, wind speed and pressure.
 - 💙 **Save your favorite cities** and see their current weather in one place.
@@ -52,6 +53,7 @@ Then open the address shown in the terminal, usually `http://localhost:5173`.
 All the data comes from [Open-Meteo](https://open-meteo.com). Its forecast works with coordinates, not names, so a new city needs two requests: one to find it and one to get its weather. The app keeps those requests to a minimum:
 
 - **Each city is located only once.** Its coordinates are saved in the browser for future visits.
+- **Suggestions wait until you pause typing** before asking the API, and repeated searches are not requested again.
 - **Weather is reused for 10 minutes.** Opening the details of a city you just searched needs no new request.
 - **Lists use a single weather request.** Favorites, history and popular cities each load all their temperatures together.
 - **Temporary failures get a second try.** If the network or the server fails, the app retries once before showing an error.

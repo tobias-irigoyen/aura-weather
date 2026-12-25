@@ -42,15 +42,19 @@ export type CitySummary = {
   isDay: boolean;
 };
 
-type GeocodingResponse = {
-  results?: {
-    name: string;
-    country?: string;
-    country_code?: string;
-    latitude: number;
-    longitude: number;
-  }[];
+/** Una ciudad tal como la devuelve el buscador de Open-Meteo. */
+export type CitySuggestion = {
+  id: number;
+  name: string;
+  admin1?: string;
+  country?: string;
+  country_code?: string;
+  feature_code?: string;
+  latitude: number;
+  longitude: number;
 };
+
+type GeocodingResponse = { results?: CitySuggestion[] };
 
 type SummaryResponse = {
   current: { temperature_2m: number; weather_code: number; is_day: number };
@@ -79,6 +83,9 @@ const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 // La API actualiza el clima actual cada 15 minutos: pedirlo más seguido no trae nada nuevo
 const WEATHER_TTL = 10 * 60 * 1000;
+// Los nombres de las ciudades casi no cambian
+const CITIES_TTL = 60 * 60 * 1000;
+const MAX_SUGGESTIONS = 6;
 
 /** La búsqueda funcionó, pero no hay ninguna ciudad con ese nombre. */
 export class CityNotFoundError extends Error {
@@ -91,7 +98,7 @@ export class CityNotFoundError extends Error {
 /** Mensaje para mostrar según lo que haya fallado. */
 export const getErrorMessage = (error: unknown): string =>
   error instanceof CityNotFoundError
-    ? "This city does not exist"
+    ? "City not found"
     : "The weather service is not responding. Please try again.";
 
 // 🔹 1. Obtener coordenadas + país
@@ -130,6 +137,79 @@ const saveLocation = (key: string, location: Location) => {
 // "New York", "new-york" (en la URL) y " new  york " son la misma búsqueda
 const toKey = (city: string) => city.toLowerCase().replace(/[-\s]+/g, " ").trim();
 
+// Para comparar nombres: "Île-de-France" e "ile de france" son iguales
+const normalize = (value: string) =>
+  toKey(value.normalize("NFD").replace(/\p{Diacritic}/gu, ""));
+
+/** Ciudades cuyo nombre empieza con el texto. También acepta "Paris, Texas". */
+const findCities = async (name: string, count = 10): Promise<CitySuggestion[]> => {
+  const params = new URLSearchParams({ name: name.trim(), count: String(count) });
+  const data = await getJson<GeocodingResponse>(`${GEOCODING_URL}?${params}`, CITIES_TTL);
+
+  // La API también devuelve países, aeropuertos o montañas. PPL son los lugares poblados
+  return (data.results ?? []).filter(({ feature_code }) => feature_code?.startsWith("PPL") ?? true);
+};
+
+/** Sugerencias para mostrar mientras se escribe, sin repetir las que se verían iguales. */
+export const searchCities = async (text: string): Promise<CitySuggestion[]> => {
+  const unique = new Map<string, CitySuggestion>();
+  for (const city of await findCities(text)) {
+    const id = [city.name, city.admin1, city.country].join("|");
+    if (!unique.has(id)) unique.set(id, city);
+  }
+  return [...unique.values()].slice(0, MAX_SUGGESTIONS);
+};
+
+const toLocation = (result: CitySuggestion, city = result.name): Location => ({
+  city,
+  country: result.country ?? "",
+  countryCode: result.country_code ?? "",
+  latitude: result.latitude,
+  longitude: result.longitude,
+});
+
+const isSamePlace = (a: Location, b: Location) =>
+  a.countryCode === b.countryCode &&
+  Math.abs(a.latitude - b.latitude) < 0.1 &&
+  Math.abs(a.longitude - b.longitude) < 0.1;
+
+/** Lo que distingue a una ciudad de otra con el mismo nombre: su región o, si se llama igual, su país. */
+const getQualifier = ({ name, admin1, country }: CitySuggestion) =>
+  (admin1 && normalize(admin1) !== normalize(name) ? admin1 : country) ?? "";
+
+/**
+ * Guarda una ciudad elegida y devuelve el nombre con el que se la identifica en toda la app.
+ * "Paris" es la de Francia; la otra queda como "Paris, Texas", para que no se mezclen en
+ * favoritos, en el historial ni en la URL.
+ */
+export const saveCity = async (result: CitySuggestion): Promise<string> => {
+  const main = await getLocation(result.name).catch((error) => {
+    if (error instanceof CityNotFoundError) return null;
+    throw error;
+  });
+
+  const location = toLocation(result);
+  if (main && isSamePlace(main, location)) return main.city;
+
+  const qualifier = getQualifier(result);
+  if (main && qualifier) location.city = `${result.name}, ${qualifier}`;
+
+  saveLocation(toKey(location.city), location);
+  return location.city;
+};
+
+const findQualified = async (city: string): Promise<CitySuggestion | undefined> => {
+  const [match] = await findCities(city);
+  if (match) return match;
+
+  // La API compara la región de forma exacta, y en la URL los guiones se pierden
+  const [name, qualifier] = city.split(",").map(normalize);
+  const results = await findCities(name, 100);
+  return results.find(
+    (result) => normalize(result.name) === name && normalize(getQualifier(result)) === qualifier
+  );
+};
+
 const getLocation = async (city: string): Promise<Location> => {
   const key = toKey(city);
   const saved = locations.get(key);
@@ -138,19 +218,19 @@ const getLocation = async (city: string): Promise<Location> => {
   // La API no busca con menos de 2 letras
   if (key.length < 2) throw new CityNotFoundError(city);
 
-  const params = new URLSearchParams({ name: city.trim(), count: "1" });
-  const data = await getJson<GeocodingResponse>(`${GEOCODING_URL}?${params}`);
+  if (city.includes(",")) {
+    const result = await findQualified(city);
+    if (!result) throw new CityNotFoundError(city);
 
-  const result = data.results?.[0];
+    const location = locations.get(toKey(await saveCity(result))) ?? toLocation(result);
+    saveLocation(key, location);
+    return location;
+  }
+
+  const [result] = await findCities(city);
   if (!result) throw new CityNotFoundError(city);
 
-  const location = {
-    city: result.name,
-    country: result.country ?? "",
-    countryCode: result.country_code ?? "",
-    latitude: result.latitude,
-    longitude: result.longitude,
-  };
+  const location = toLocation(result);
   saveLocation(key, location);
 
   // También con su nombre oficial: si se busca "nueva york", "New York" ya queda resuelta

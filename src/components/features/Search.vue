@@ -1,15 +1,16 @@
 <template>
-  <form class="mb-[50px]" @submit.prevent="handleSearch">
+  <form class="mb-[50px]" @submit.prevent="handleSearch()">
     <div
-      class="flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full py-[8px] px-[18px] gap-3 max-w-[768px] mx-auto mt-[32px]"
+      class="relative flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full py-[8px] px-[18px] gap-3 max-w-[768px] mx-auto mt-[32px]"
     >
       <i class="pi pi-search text-[var(--primary-color)]"></i>
 
-      <input
-        ref="searchInput"
-        class="mr-auto w-full py-[14px] px-[16px] focus:outline-0"
-        type="text"
+      <CityInput
+        v-model="searchText"
+        class="w-full py-[14px] px-[16px] focus:outline-0"
         placeholder="Search for a city..."
+        aria-label="Search for a city"
+        @select="handleSearch"
       />
 
       <button
@@ -48,7 +49,8 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { getCityWeather, getErrorMessage, type CityWeather } from "../../services/getWeather";
+import { getCityWeather, getErrorMessage, saveCity, type CitySuggestion, type CityWeather } from "../../services/getWeather";
+import CityInput from "../common/CityInput.vue";
 import CurrentWeatherCard from "./CurrentWeatherCard.vue";
 import SkeletonWeatherCard from "./SkeletonWeatherCard.vue";
 import { useRecentSearchesStore } from "../../stores/useRecentSearches";
@@ -57,7 +59,7 @@ import { toSlug } from "../../utils/formatters";
 
 
 const recentStore = useRecentSearchesStore();
-const searchInput = ref<HTMLInputElement | null>(null);
+const searchText = ref("");
 const weather = ref<CityWeather | null>(null);
 const loading = ref(false);
 const error = ref("");
@@ -66,13 +68,15 @@ const citySlug = ref("null");
 // Si se busca otra ciudad antes de que llegue la respuesta, solo vale la última búsqueda
 let lastSearch = 0;
 
-const search = async (city: string): Promise<boolean> => {
+// Recibe un texto o una ciudad elegida de las sugerencias
+const search = async (query: string | CitySuggestion): Promise<boolean> => {
   const currentSearch = ++lastSearch;
 
   try {
     loading.value = true;
     error.value = "";
 
+    const city = typeof query === "string" ? query : await saveCity(query);
     const result = await getCityWeather(city);
     if (currentSearch !== lastSearch) return false;
 
@@ -91,12 +95,13 @@ const search = async (city: string): Promise<boolean> => {
   }
 };
 
-const handleSearch = async () => {
-  const city = searchInput.value?.value.trim();
-  if (!city) return;
+const handleSearch = async (selected?: CitySuggestion) => {
+  const text = searchText.value;
+  if (!text.trim()) return;
 
-  const wasFound = await search(city);
-  if (wasFound && searchInput.value) searchInput.value.value = "";
+  const wasFound = await search(selected ?? text.trim());
+  // Si mientras tanto se empezó a escribir otra ciudad, no se borra
+  if (wasFound && searchText.value === text) searchText.value = "";
 };
 
 const handleSearchFromHistory = (city: string) => search(city);

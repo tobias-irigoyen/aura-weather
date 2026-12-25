@@ -19,24 +19,25 @@
     <form
       v-else
       class="w-full h-full px-7 flex flex-col justify-center gap-3"
-      @submit.prevent="add"
+      @submit.prevent="add()"
       @keydown.esc="close"
     >
       <label for="new-favorite" class="font-black text-[1.25rem]">Add a city</label>
 
-      <input
-        id="new-favorite"
-        ref="input"
-        v-model="name"
-        type="text"
-        placeholder="City name"
-        autocomplete="off"
-        class="w-full rounded-full bg-[var(--ultra-light-blue)] px-5 py-3 border-2 border-transparent focus:outline-0 focus:border-[var(--dark-blue)]"
-        :readonly="loading"
-        :aria-invalid="error !== ''"
-        aria-describedby="new-favorite-error"
-        @input="error = ''"
-      />
+      <div class="relative">
+        <CityInput
+          id="new-favorite"
+          ref="input"
+          v-model="name"
+          placeholder="City name"
+          class="w-full rounded-full bg-[var(--ultra-light-blue)] px-5 py-3 border-2 border-transparent focus:outline-0 focus:border-[var(--dark-blue)]"
+          :readonly="loading"
+          :aria-invalid="error !== ''"
+          aria-describedby="new-favorite-error"
+          @input="error = ''"
+          @select="add"
+        />
+      </div>
 
       <p id="new-favorite-error" role="alert" class="min-h-[2.5rem] px-2 text-[.875rem] text-[var(--dark-red)]">{{ error }}</p>
 
@@ -63,7 +64,8 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref } from "vue";
-import { getCitySummary, getErrorMessage, type CitySummary } from "../../services/getWeather";
+import { getCitySummary, getErrorMessage, saveCity, type CitySuggestion, type CitySummary } from "../../services/getWeather";
+import CityInput from "../common/CityInput.vue";
 import { useFavoritesStore } from "../../stores/useFavoritesStore";
 
 const emit = defineEmits<{
@@ -72,7 +74,7 @@ const emit = defineEmits<{
 
 const favoritesStore = useFavoritesStore();
 const openButton = ref<HTMLButtonElement | null>(null);
-const input = ref<HTMLInputElement | null>(null);
+const input = ref<InstanceType<typeof CityInput> | null>(null);
 const isOpen = ref(false);
 const loading = ref(false);
 const name = ref("");
@@ -102,7 +104,7 @@ const showError = (message: string) => {
   input.value?.select();
 };
 
-const add = async () => {
+const add = async (selected?: CitySuggestion) => {
   const city = name.value.trim();
   if (!city || loading.value) return;
 
@@ -111,7 +113,7 @@ const add = async () => {
   error.value = "";
 
   try {
-    const weather = await getCitySummary(city);
+    const weather = await getCitySummary(selected ? await saveCity(selected) : city);
     if (request !== currentRequest) return;
 
     // Se compara con el nombre oficial: "nueva york" y "New York" son la misma ciudad
