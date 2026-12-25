@@ -20,15 +20,6 @@
           </li>
         </ul>
 
-        <div>
-          <router-link :to="{ name: 'settings' }"
-            ><span class="sr-only">Settings</span
-            ><i
-              class="settings-btn pi pi-cog text-[1.25rem] text-[var(--dark-grey)] hover:text-[var(--primary-color)]"
-            ></i
-          ></router-link>
-        </div>
-
         <button class="text-2xl md:hidden" @click="handleToggle">
           <i
             class="text-[var(--dark-grey)]"
@@ -82,9 +73,6 @@ const handleToggle = () => {
 @media all and (max-width: 768px) {
   .menu-container {
     flex-direction: row-reverse;
-  }
-  .settings-btn {
-    display: none;
   }
 }
 </style>

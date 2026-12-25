@@ -7,7 +7,6 @@
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'home' }">Home</router-link></li>
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'favorites' }">Favorites</router-link></li>
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'history' }">History</router-link></li>
-          <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'settings' }">Settings</router-link></li>
         </ul>
       </div>
       <div class="flex flex-col items-center justify-center gap-6">
