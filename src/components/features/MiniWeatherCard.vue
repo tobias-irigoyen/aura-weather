@@ -1,17 +1,23 @@
 <template>
   <article
-    class="bg-[var(--mega-light-blue)] min-h-[12rem] border-[var(--ultra-light-blue)] border shrink-0 snap-start w-28 sm:w-32 lg:w-auto rounded-[2rem] px-2 py-6 flex justify-center items-center"
+    class="min-h-[12rem] border shrink-0 snap-start w-28 sm:w-32 lg:w-auto rounded-[2rem] px-2 py-6 flex justify-center items-center"
+    :class="
+      isToday
+        ? 'bg-[var(--dark-blue)] border-[var(--dark-blue)] text-white'
+        : 'bg-[var(--mega-light-blue)] border-[var(--ultra-light-blue)] text-[var(--dark-blue)]'
+    "
+    :aria-current="isToday ? 'date' : undefined"
   >
     <div class="flex flex-col gap-4 items-center justify-center">
       <header class="flex flex-start items-center gap-4">
-        <span class="font-black text-[1rem] text-[var(--dark-blue)]">{{ day }}</span>
+        <span class="font-black text-[1rem]">{{ isToday ? "TODAY" : day }}</span>
       </header>
       <div class="flex flex-col gap-2 items-center justify-center">
-        <WeatherIcon :code="weatherCode"  class="size-9 text-[var(--dark-blue)]" />
-        <span class="font-black text-[1.5rem] text-black">{{ maxTemp }}°</span>
-        <span class="font-semibold text-[.875rem] text-[var(--dark-grey)]">{{ minTemp }}°</span>
+        <WeatherIcon :code="weatherCode" class="size-9" />
+        <span class="font-black text-[1.5rem]" :class="{ 'text-black': !isToday }">{{ maxTemp }}°</span>
+        <span class="font-semibold text-[.875rem]" :class="isToday ? 'text-white/85' : 'text-[var(--dark-grey)]'">{{ minTemp }}°</span>
         <span
-          class="flex items-center gap-1 font-semibold text-[.875rem] text-[var(--dark-blue)]"
+          class="flex items-center gap-1 font-semibold text-[.875rem]"
           title="Chance of rain"
         >
           <Droplet :size="14" aria-hidden="true" />
@@ -33,6 +39,7 @@ defineProps<{
   minTemp: number;
   weatherCode: number;
   rainChance: number | null;
+  isToday?: boolean;
 }>();
 </script>
 <style scoped></style>

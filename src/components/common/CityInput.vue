@@ -19,7 +19,7 @@
 
     <div
       v-if="isOpen"
-      class="absolute left-0 right-0 top-full mt-2 z-30 max-h-[320px] overflow-y-auto rounded-3xl border-2 border-[var(--light-blue)] bg-white p-2 text-left shadow-lg"
+      class="absolute left-0 right-0 top-full mt-2 z-50 max-h-[320px] overflow-y-auto rounded-3xl border-2 border-[var(--light-blue)] bg-white p-2 text-left shadow-lg"
       @mousedown.prevent
     >
       <ul v-if="cities.length" :id="listId" role="listbox" aria-label="Cities">

@@ -50,8 +50,11 @@ export type CitySuggestion = {
   country?: string;
   country_code?: string;
   feature_code?: string;
+  population?: number;
   latitude: number;
   longitude: number;
+  // El idioma en que se la encontró: "Londres" (es) es la misma ciudad que "London" (en)
+  language?: string;
 };
 
 type GeocodingResponse = { results?: CitySuggestion[] };
@@ -79,6 +82,7 @@ type ForecastResponse = {
 };
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const CITY_URL = "https://geocoding-api.open-meteo.com/v1/get";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
 // La API actualiza el clima actual cada 15 minutos: pedirlo más seguido no trae nada nuevo
@@ -86,6 +90,13 @@ const WEATHER_TTL = 10 * 60 * 1000;
 // Los nombres de las ciudades casi no cambian
 const CITIES_TTL = 60 * 60 * 1000;
 const MAX_SUGGESTIONS = 6;
+
+// La API solo encuentra los nombres del idioma que se le pide: en inglés, "Londres" es la de
+// Catamarca. Por eso se busca en inglés, en español y en el idioma del navegador
+const APP_LANGUAGE = "en";
+const SEARCH_LANGUAGES = [
+  ...new Set([APP_LANGUAGE, "es", ...navigator.languages.map((tag) => tag.split("-")[0].toLowerCase())]),
+].slice(0, 3);
 
 /** La búsqueda funcionó, pero no hay ninguna ciudad con ese nombre. */
 export class CityNotFoundError extends Error {
@@ -105,7 +116,8 @@ export const getErrorMessage = (error: unknown): string =>
 // Una ciudad no cambia de lugar, así que sus coordenadas se guardan en el navegador
 // y se piden una sola vez.
 
-const LOCATIONS_KEY = "city-locations";
+// La versión cambia cuando lo guardado deja de servir (la 1 solo buscaba en inglés)
+const LOCATIONS_KEY = "city-locations-v2";
 
 // Las ciudades populares de la Home ya vienen resueltas
 const defaultLocations: Record<string, Location> = {
@@ -141,13 +153,46 @@ const toKey = (city: string) => city.toLowerCase().replace(/[-\s]+/g, " ").trim(
 const normalize = (value: string) =>
   toKey(value.normalize("NFD").replace(/\p{Diacritic}/gu, ""));
 
-/** Ciudades cuyo nombre empieza con el texto. También acepta "Paris, Texas". */
-const findCities = async (name: string, count = 10): Promise<CitySuggestion[]> => {
-  const params = new URLSearchParams({ name: name.trim(), count: String(count) });
+const searchIn = async (language: string, name: string, count: number): Promise<CitySuggestion[]> => {
+  const params = new URLSearchParams({ name: name.trim(), count: String(count), language });
   const data = await getJson<GeocodingResponse>(`${GEOCODING_URL}?${params}`, CITIES_TTL);
 
   // La API también devuelve países, aeropuertos o montañas. PPL son los lugares poblados
-  return (data.results ?? []).filter(({ feature_code }) => feature_code?.startsWith("PPL") ?? true);
+  return (data.results ?? [])
+    .filter(({ feature_code }) => feature_code?.startsWith("PPL") ?? true)
+    .map((city) => ({ ...city, language }));
+};
+
+/**
+ * Ciudades cuyo nombre empieza con el texto, en cualquiera de los idiomas, de la más a la
+ * menos probable. También acepta "Paris, Texas".
+ */
+const findCities = async (text: string, count = 20): Promise<CitySuggestion[]> => {
+  const responses = await Promise.allSettled(
+    SEARCH_LANGUAGES.map((language) => searchIn(language, text, count))
+  );
+  // Si falla un idioma, alcanza con los demás
+  const found = responses.flatMap((response) => (response.status === "fulfilled" ? [response.value] : []));
+  if (!found.length) throw (responses[0] as PromiseRejectedResult).reason;
+
+  // La misma ciudad puede venir en varios idiomas: queda el primero, que es el inglés
+  const unique = new Map<number, CitySuggestion>();
+  for (const city of found.flat()) if (!unique.has(city.id)) unique.set(city.id, city);
+
+  // Primero las más pobladas. El nombre exacto suma, pero no tanto como para que un pueblo
+  // llamado "Lon" le gane a London
+  const name = normalize(text.split(",")[0]);
+  const getScore = (city: CitySuggestion) =>
+    (city.population ?? 0) * (normalize(city.name) === name ? 20 : 1);
+  return [...unique.values()].sort((a, b) => getScore(b) - getScore(a));
+};
+
+/** La misma ciudad con su nombre en inglés, que es el idioma de la app. */
+const translate = async (city: CitySuggestion): Promise<CitySuggestion> => {
+  if (!city.language || city.language === APP_LANGUAGE) return city;
+
+  const params = new URLSearchParams({ id: String(city.id), language: APP_LANGUAGE });
+  return getJson<CitySuggestion>(`${CITY_URL}?${params}`, CITIES_TTL);
 };
 
 /** Sugerencias para mostrar mientras se escribe, sin repetir las que se verían iguales. */
@@ -182,7 +227,8 @@ const getQualifier = ({ name, admin1, country }: CitySuggestion) =>
  * "Paris" es la de Francia; la otra queda como "Paris, Texas", para que no se mezclen en
  * favoritos, en el historial ni en la URL.
  */
-export const saveCity = async (result: CitySuggestion): Promise<string> => {
+export const saveCity = async (selected: CitySuggestion): Promise<string> => {
+  const result = await translate(selected);
   const main = await getLocation(result.name).catch((error) => {
     if (error instanceof CityNotFoundError) return null;
     throw error;
@@ -227,16 +273,17 @@ const getLocation = async (city: string): Promise<Location> => {
     return location;
   }
 
-  const [result] = await findCities(city);
-  if (!result) throw new CityNotFoundError(city);
+  const [match] = await findCities(city);
+  if (!match) throw new CityNotFoundError(city);
 
-  const location = toLocation(result);
+  // Si se la buscó con otro nombre ("londres", "nueva york"), se guarda también con el oficial
+  const result = await translate(match);
+  const isOfficialName = normalize(result.name) === normalize(city);
+  const location = isOfficialName
+    ? toLocation(result)
+    : locations.get(toKey(await saveCity(result))) ?? toLocation(result);
+
   saveLocation(key, location);
-
-  // También con su nombre oficial: si se busca "nueva york", "New York" ya queda resuelta
-  const officialKey = toKey(location.city);
-  if (!locations.has(officialKey)) saveLocation(officialKey, location);
-
   return location;
 };
 

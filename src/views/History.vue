@@ -15,6 +15,12 @@
       </button>
     </div>
 
+    <!-- Una vez abierto, el buscador queda a mano para sumar más ciudades -->
+    <div v-if="isSearching && recentStore.searches.length" class="mt-8">
+      <SearchBar :search="search" :loading="searching" />
+      <p v-if="searchError" class="mt-3 text-center text-[var(--dark-red)]" role="alert">{{ searchError }}</p>
+    </div>
+
     <p v-if="hasError && recentStore.searches.length" class="mt-8" role="alert">
       We could not load the weather for some cities.
       <button type="button" class="text-[var(--dark-blue)] font-semibold underline cursor-pointer" @click="load">Try again</button>
@@ -37,19 +43,25 @@
 
     <div
       v-if="!recentStore.searches.length"
-      class="mt-10 py-16 px-6 rounded-[40px] border-dashed border-2 border-[var(--light-grey)] flex flex-col items-center text-center"
+      class="mt-10 py-16 px-4 sm:px-6 rounded-[40px] border-dashed border-2 border-[var(--light-grey)] flex flex-col items-center text-center"
     >
       <div class="flex items-center justify-center w-[60px] h-[60px] rounded-full bg-white mb-4">
         <i class="pi pi-history text-[1.25rem] text-[var(--dark-blue)]"></i>
       </div>
       <h3 class="font-bold text-[1.25rem]">No searches yet</h3>
       <p class="text-[var(--dark-grey)] mb-6">The cities you search for will show up here.</p>
-      <router-link
-        :to="{ name: 'home' }"
-        class="bg-[var(--dark-blue)] text-white px-8 py-3 rounded-full font-semibold hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
+      <div v-if="isSearching" class="w-full">
+        <SearchBar ref="searchBar" :search="search" :loading="searching" />
+        <p v-if="searchError" class="mt-3 text-center text-[var(--dark-red)]" role="alert">{{ searchError }}</p>
+      </div>
+      <button
+        v-else
+        type="button"
+        class="bg-[var(--dark-blue)] text-white px-8 py-3 rounded-full font-semibold cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
+        @click="openSearch"
       >
         Search for a city
-      </router-link>
+      </button>
     </div>
 
     <Modal
@@ -65,10 +77,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRecentSearchesStore } from "../stores/useRecentSearches";
-import { getCitySummaries, type CitySummary } from "../services/getWeather";
+import {
+  getCitySummaries,
+  getCitySummary,
+  getErrorMessage,
+  saveCity,
+  type CitySuggestion,
+  type CitySummary,
+} from "../services/getWeather";
 import HistorySearchCard from "../components/features/HistorySearchCard.vue";
+import SearchBar from "../components/features/SearchBar.vue";
 import Modal from "../components/common/Modal.vue";
 
 const recentStore = useRecentSearchesStore();
@@ -99,6 +119,51 @@ const load = async () => {
 };
 
 onMounted(load);
+
+const searchBar = ref<InstanceType<typeof SearchBar> | null>(null);
+const isSearching = ref(false);
+const searching = ref(false);
+const searchError = ref("");
+
+const openSearch = async () => {
+  isSearching.value = true;
+  await nextTick();
+  searchBar.value?.focus();
+};
+
+// Al vaciar el historial se cierra el buscador y vuelve el botón
+watch(
+  () => recentStore.searches.length,
+  (total) => {
+    if (total) return;
+    isSearching.value = false;
+    searchError.value = "";
+  }
+);
+
+// Si se busca otra ciudad antes de que llegue la respuesta, solo vale la última búsqueda
+let lastSearch = 0;
+
+// La ciudad encontrada se suma al historial, sin salir de esta página
+const search = async (query: string | CitySuggestion): Promise<boolean> => {
+  const currentSearch = ++lastSearch;
+  searching.value = true;
+  searchError.value = "";
+
+  try {
+    const weather = await getCitySummary(typeof query === "string" ? query : await saveCity(query));
+    if (currentSearch !== lastSearch) return false;
+
+    weatherByCity.value[weather.city] = weather;
+    recentStore.addSearch(weather.city);
+    return true;
+  } catch (err) {
+    if (currentSearch === lastSearch) searchError.value = getErrorMessage(err);
+    return false;
+  } finally {
+    if (currentSearch === lastSearch) searching.value = false;
+  }
+};
 
 const format = (timestamp: number, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", options).format(timestamp);

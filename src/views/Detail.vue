@@ -54,7 +54,7 @@
       <p>No weather data available</p>
     </div>
     
-    <!-- Mostrar pronóstico solo cuando está cargado -->
+    <!-- Mostrar pronóstico solo cuando está cargado. El primer día es hoy, en el horario de la ciudad -->
     <div v-if="!loading && forecastData.length" class="mb-6 sm:mb-8">
       <h2 class="text-[1.5rem] sm:text-[1.875rem] font-black">7-Day Forecast</h2>
       <p class="text-[var(--dark-grey)]">Atmospheric conditions for the coming week</p>
@@ -68,6 +68,7 @@
         :min-temp="day.minTemp"
         :weather-code="day.weatherCode"
         :rain-chance="day.rainChance"
+        :is-today="index === 0"
       />
     </div>    
   </div>
