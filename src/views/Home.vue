@@ -1,5 +1,5 @@
 <template>
-  <main class="min-h-screen pt-[100px]">
+  <main class="min-h-screen pt-10 sm:pt-16 lg:pt-[100px]">
     <HeroText />
     <Search />
     <PopularCities />

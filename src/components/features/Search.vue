@@ -1,13 +1,13 @@
 <template>
   <form class="mb-[50px]" @submit.prevent="handleSearch()">
     <div
-      class="relative flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full py-[8px] px-[18px] gap-3 max-w-[768px] mx-auto mt-[32px]"
+      class="relative flex justify-between items-center bg-[var(--ultra-light-blue)] rounded-full p-2 sm:px-[18px] gap-2 sm:gap-3 max-w-[48rem] mx-auto mt-[32px]"
     >
-      <i class="pi pi-search text-[var(--primary-color)]"></i>
+      <span class="hidden sm:block"><i class="pi pi-search text-[var(--primary-color)]"></i></span>
 
       <CityInput
         v-model="searchText"
-        class="w-full py-[14px] px-[16px] focus:outline-0"
+        class="w-full py-2.5 sm:py-[14px] px-3 sm:px-[16px] focus:outline-0"
         placeholder="Search for a city..."
         aria-label="Search for a city"
         @select="handleSearch"
@@ -15,9 +15,11 @@
 
       <button
         type="submit"
-        class="bg-[var(--dark-blue)] text-white px-10 py-3 rounded-full uppercase font-semibold text-[14px] cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
+        aria-label="Search"
+        class="bg-[var(--dark-blue)] text-white shrink-0 size-11 sm:size-auto sm:px-10 sm:py-3 rounded-full uppercase font-semibold text-[.875rem] cursor-pointer hover:bg-[var(--ultra-dark-blue)] transition-colors duration-200"
       >
-        Search
+        <span class="hidden sm:inline">Search</span>
+        <span class="sm:hidden"><i class="pi pi-search"></i></span>
       </button>
     </div>
   </form>
@@ -28,7 +30,7 @@
   
   <div v-else-if="loading">
     <!-- Mostrar skeleton durante la carga inicial -->
-    <SkeletonWeatherCard class="mb-[50px] h-[353px]" />
+    <SkeletonWeatherCard class="mb-[50px]" />
   </div>
   
   <div v-else-if="weather" class="mb-[50px]">

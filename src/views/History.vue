@@ -1,8 +1,8 @@
 <template>
   <section class="mt-6">
-    <div class="flex justify-between items-end gap-6">
+    <div class="flex flex-wrap justify-between items-end gap-x-6 gap-y-3">
       <div>
-        <h2 class="text-[3.5rem] font-black">History</h2>
+        <h2 class="text-[clamp(2.25rem,7vw,3.5rem)] leading-tight font-black">History</h2>
         <p class="text-[var(--dark-grey)]">Review your atmospheric journeys across the globe.</p>
       </div>
       <button

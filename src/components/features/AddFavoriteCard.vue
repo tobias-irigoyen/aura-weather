@@ -1,13 +1,13 @@
 <template>
   <article
-    class="h-100 max-h-[307px] w-[25%] min-w-[240px] rounded-[40px] border-dashed border-2 transition-colors duration-200"
+    class="w-full min-w-0 h-full min-h-[17rem] rounded-[40px] border-dashed border-2 transition-colors duration-200"
     :class="isOpen ? 'border-[var(--dark-blue)]' : 'border-[var(--light-grey)] hover:border-[var(--dark-blue)]'"
   >
     <button
       v-if="!isOpen"
       ref="openButton"
       type="button"
-      class="group w-full h-full rounded-[40px] flex flex-col justify-center items-center gap-4 cursor-pointer"
+      class="group w-full h-full min-h-[inherit] rounded-[40px] flex flex-col justify-center items-center gap-4 cursor-pointer"
       @click="open"
     >
       <span class="flex items-center justify-center w-[60px] h-[60px] rounded-full bg-white group-hover:bg-[var(--dark-blue)] transition-colors duration-200">
@@ -18,7 +18,7 @@
 
     <form
       v-else
-      class="w-full h-full px-7 flex flex-col justify-center gap-3"
+      class="w-full h-full min-h-[inherit] px-6 sm:px-7 flex flex-col justify-center gap-3"
       @submit.prevent="add()"
       @keydown.esc="close"
     >

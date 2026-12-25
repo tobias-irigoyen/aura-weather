@@ -1,18 +1,18 @@
 <template>
-  <div class="container mx-auto px-4 py-8">
+  <div class="py-6 sm:py-8">
     <div v-if="error" class="text-center text-red-500">
       <p>{{ error }}</p>
     </div>
     
     <!-- Mostrar skeleton mientras carga -->
-    <div v-if="loading" class="mb-12">
+    <div v-if="loading" class="mb-6 sm:mb-12">
       <SkeletonWeatherCard />
     </div>
     
     <!-- El clima actual y el pronóstico llegan juntos, en el mismo pedido -->
     <div v-else-if="weatherData">
       <CurrentWeatherCard 
-        class="mb-12"
+        class="mb-6 sm:mb-12"
         :country="weatherData.country"
         :city="weatherData.city"
         :temperature="weatherData.temperature"
@@ -22,29 +22,29 @@
         :date="formatDate(new Date())"
       />
       
-      <div class="flex justify-between items-center w-[80%] mx-auto mb-14">
-          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
-            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+      <div class="grid grid-cols-3 gap-3 sm:gap-6 w-full max-w-[60rem] mx-auto mb-10 sm:mb-14">
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] min-w-0 px-1 py-5 sm:py-8 rounded-3xl sm:rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full size-10 sm:size-[3.125rem] bg-[var(--light-blue)] mb-3">
               <img src="../assets/humidity.svg" alt="Humidity" />
             </div>
-            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Humidity</span>
-            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.humidity }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">%</span></span>
+            <span class="uppercase text-center text-[.6875rem] sm:text-[.875rem] text-[var(--grey)] font-bold">Humidity</span>
+            <span class="text-black font-bold text-[1.25rem] sm:text-[1.875rem] whitespace-nowrap">{{ weatherData.humidity }}<span class="text-[.75rem] sm:text-[1.125rem] text-[var(--dark-grey)] ml-1">%</span></span>
           </div>
           
-          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
-            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] min-w-0 px-1 py-5 sm:py-8 rounded-3xl sm:rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full size-10 sm:size-[3.125rem] bg-[var(--light-blue)] mb-3">
               <img src="../assets/wind.svg" alt="Wind" />
             </div>
-            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Wind Speed</span>
-            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.windSpeed }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">km/h</span></span>
+            <span class="uppercase text-center text-[.6875rem] sm:text-[.875rem] text-[var(--grey)] font-bold">Wind Speed</span>
+            <span class="text-black font-bold text-[1.25rem] sm:text-[1.875rem] whitespace-nowrap">{{ weatherData.windSpeed }}<span class="text-[.75rem] sm:text-[1.125rem] text-[var(--dark-grey)] ml-1">km/h</span></span>
           </div>
           
-          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] w-[200px] h-[200px] rounded-[30px]">
-            <div class="flex justify-center items-center rounded-full w-[50px] h-[50px] bg-[var(--light-blue)] mb-3">
+          <div class="flex flex-col justify-center items-center bg-[var(--mega-light-blue)] min-w-0 px-1 py-5 sm:py-8 rounded-3xl sm:rounded-[30px]">
+            <div class="flex justify-center items-center rounded-full size-10 sm:size-[3.125rem] bg-[var(--light-blue)] mb-3">
               <img src="../assets/pressure.svg" alt="Pressure"/>
             </div>
-            <span class="uppercase text-[.875rem] text-[var(--grey)] font-bold">Pressure</span>
-            <span class="text-black font-bold text-[1.875rem]">{{ weatherData.pressure }}<span class="text-[1.125rem] text-[var(--dark-grey)] ml-1">hPa</span></span>
+            <span class="uppercase text-center text-[.6875rem] sm:text-[.875rem] text-[var(--grey)] font-bold">Pressure</span>
+            <span class="text-black font-bold text-[1.25rem] sm:text-[1.875rem] whitespace-nowrap">{{ weatherData.pressure }}<span class="text-[.75rem] sm:text-[1.125rem] text-[var(--dark-grey)] ml-1">hPa</span></span>
           </div>
       </div>
     </div>
@@ -55,11 +55,11 @@
     </div>
     
     <!-- Mostrar pronóstico solo cuando está cargado -->
-    <div v-if="!loading && forecastData.length" class="mb-8">
-      <h2 class="text-[1.875rem] font-black">7-Day Forecast</h2>
+    <div v-if="!loading && forecastData.length" class="mb-6 sm:mb-8">
+      <h2 class="text-[1.5rem] sm:text-[1.875rem] font-black">7-Day Forecast</h2>
       <p class="text-[var(--dark-grey)]">Atmospheric conditions for the coming week</p>
     </div>
-    <div v-if="!loading && forecastData.length" class="flex justify-start items-center gap-10 overflow-x-auto">
+    <div v-if="!loading && forecastData.length" class="relative flex lg:grid lg:grid-cols-7 gap-3 sm:gap-4 xl:gap-6 overflow-x-auto snap-x scroll-px-4 sm:scroll-px-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-3">
       <MiniWeatherCard 
         v-for="(day, index) in forecastData" 
         :key="index"

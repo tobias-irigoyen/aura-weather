@@ -1,42 +1,41 @@
 <template>
   <article
-    class="bg-[linear-gradient(to_right,_#0058BA_60%,_#6C9FFF_100%)] w-full rounded-[40px] px-10 py-8 flex justify-between items-center"
+    class="bg-[linear-gradient(to_right,_#0058BA_60%,_#6C9FFF_100%)] w-full rounded-[2rem] md:rounded-[40px] px-6 py-6 md:px-10 md:py-8 flex flex-col md:flex-row justify-between md:items-center gap-6"
   >
-    <div class="flex flex-col gap-4">
-      <header class="flex flex-start items-center gap-4">
-        <div class="flex flex-col items-start justify-start">
-          <h2 v-if="country" class="text-[1.5rem] text-white">{{ country }}</h2>
-          <h3 class="font-black text-[3rem] text-white">{{ city }}</h3>
+    <div class="flex flex-col gap-3 md:gap-4 min-w-0">
+      <header class="flex items-center justify-between md:justify-start gap-4">
+        <div class="flex flex-col items-start justify-start min-w-0">
+          <h2 v-if="country" class="text-[1.125rem] md:text-[1.5rem] text-white">{{ country }}</h2>
+          <h3 class="font-black text-[clamp(1.75rem,8vw,3rem)] md:text-[clamp(2.25rem,3.6vw,3rem)] leading-tight text-white wrap-anywhere">{{ city }}</h3>
         </div>
-        <div
+        <button
+          type="button"
+          class="shrink-0 rounded-full bg-[rgba(171_214_255_/_0.6)] w-[3.125rem] h-[3.125rem] flex items-center justify-center cursor-pointer"
+          :aria-label="isFavorite ? `Remove ${city} from favorites` : `Add ${city} to favorites`"
+          :aria-pressed="isFavorite"
           @click="toggleFavorite"
-          class="rounded-full bg-[rgba(171_214_255_/_0.6)] w-[50px] h-[50px] flex items-center justify-center cursor-pointer"
         >
-          <i
-            v-if="isFavorite"
-            class="pi pi-heart-fill text-white text-[2rem]"
-          ></i>
-          <i v-else class="pi pi-heart text-white text-[2rem]"></i>
-        </div>
+          <i class="pi text-white text-[2rem]" :class="isFavorite ? 'pi-heart-fill' : 'pi-heart'"></i>
+        </button>
       </header>
-      <span class="font-[1.125rem] text-white mb-auto">{{ date }}</span>
+      <span class="text-white mb-auto">{{ date }}</span>
       <div
-        class="text-[var(--dark-blue)] rounded-full bg-[var(--light-blue)] px-5 py-1 mt-6 max-w-max uppercase tracking-[1px] font-semibold"
+        class="text-[var(--dark-blue)] rounded-full bg-[var(--light-blue)] px-5 py-1 md:mt-6 max-w-max uppercase tracking-[1px] font-semibold"
       >
         {{ getWeather(weatherCode, isDay).label }}
       </div>
     </div>
-    <div class="flex flex-col justify-center items-end">
-      <div class="flex justify-center items-center">
-        <span class="text-[10rem] text-white font-bold"
+    <div class="flex flex-col justify-center gap-4 md:items-end shrink-0">
+      <div class="flex justify-between md:justify-center items-center">
+        <span class="text-[clamp(3.5rem,18vw,6rem)] md:text-[clamp(5rem,10vw,10rem)] leading-none text-white font-bold"
           >{{ temperature }}°</span
         >
-        <WeatherIcon :code="weatherCode" :is-day="isDay" :size="88" class="ml-4 shrink-0 text-white" />
+        <WeatherIcon :code="weatherCode" :is-day="isDay" class="ml-4 size-14 md:size-[clamp(3.5rem,6vw,5.5rem)] shrink-0 text-white" />
       </div>
       <router-link 
         v-if="slug && showDetailsButton"
         :to="`/${slug}`"
-        class="text-white px-6 py-3 rounded-full font-semibold text-[14px] hover:bg-white hover:text-[var(--dark-blue)] transition-colors flex items-center gap-2 border border-white border-2 cursor-pointer"
+        class="text-white px-6 py-3 rounded-full font-semibold text-[.875rem] hover:bg-white hover:text-[var(--dark-blue)] transition-colors flex items-center justify-center gap-2 border border-white border-2 cursor-pointer"
       >
       View Details
       </router-link>

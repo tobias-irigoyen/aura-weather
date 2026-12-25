@@ -1,11 +1,11 @@
 <template>
-  <div class="mt-16">
+  <div class="mt-12 sm:mt-16">
     <h2 class="font-black text-[1.875rem]">Popular Cities</h2>
   </div>
-  <div class="w-full grid grid-cols-2 gap-6 mx-auto py-6">
-    <router-link :to="{ name: 'details', params: { slug: 'paris' } }" class="group row-span-2 rounded-3xl overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
-      <img :src="parisImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
-      <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
+  <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mx-auto my-6 md:h-[22rem] xl:h-[26rem]">
+    <router-link :to="{ name: 'details', params: { slug: 'paris' } }" class="group h-56 sm:h-72 md:h-full rounded-3xl overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+      <img :src="parisImg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
+      <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 sm:px-6 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
         <div class="flex justify-between items-center w-full">
           <div>
             <span
@@ -20,7 +20,7 @@
             </p>
           </div>
           
-          <span class="text-[3.5rem] text-white font-bold">
+          <span class="text-[2.75rem] sm:text-[3.5rem] text-white font-bold">
               <i v-if="loading" class="pi pi-spin pi-spinner text-[1.125rem] text-white mr-8"></i>
               {{ parisWeather?.temperature }}<span v-if="parisWeather">°</span>
               </span
@@ -29,11 +29,11 @@
       </div>
     </router-link>
 
-    <div class="flex flex-col gap-6">
-      <div class="grid grid-cols-2 gap-6">
-        <router-link :to="{ name: 'details', params: { slug: 'dubai' } }" class="group h-[92px] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
-          <img :src="dubaiImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
-          <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
+    <div class="flex flex-col gap-4 sm:gap-6 md:min-h-0">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+        <router-link :to="{ name: 'details', params: { slug: 'dubai' } }" class="group h-[5.75rem] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+          <img :src="dubaiImg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
+          <div class="py-2 px-6 sm:px-7 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">Dubai</h3>
             <span class="text-white text-[1.125rem] font-semibold">
               <WeatherIcon v-if="dubaiWeather" :code="dubaiWeather.weatherCode" :is-day="dubaiWeather.isDay" :size="20" class="inline mr-1 align-text-bottom" />
@@ -43,9 +43,9 @@
             >
           </div>
         </router-link>
-        <router-link :to="{ name: 'details', params: { slug: 'kyoto' } }" class="group h-[92px] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
-          <img :src="kyotoImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
-          <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
+        <router-link :to="{ name: 'details', params: { slug: 'kyoto' } }" class="group h-[5.75rem] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+          <img :src="kyotoImg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
+          <div class="py-2 px-6 sm:px-7 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">Kyoto</h3>
             <span class="text-white text-[1.125rem] font-semibold">
               <WeatherIcon v-if="kyotoWeather" :code="kyotoWeather.weatherCode" :is-day="kyotoWeather.isDay" :size="20" class="inline mr-1 align-text-bottom" />
@@ -57,9 +57,9 @@
         </router-link>
       </div>
 
-      <router-link :to="{ name: 'details', params: { slug: 'london' } }" class="group h-[192px] rounded-[60px] overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
-        <img :src="londonImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
-        <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
+      <router-link :to="{ name: 'details', params: { slug: 'london' } }" class="group h-44 sm:h-[12rem] md:h-auto md:flex-1 rounded-[2.5rem] sm:rounded-[60px] overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+        <img :src="londonImg" class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
+        <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 sm:px-6 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
           <div class="flex justify-between items-center w-full">
             <div>
               <h3 class="text-white font-bold text-[2.25rem] leading-none">
@@ -69,7 +69,7 @@
                 <template v-if="londonWeather"><WeatherIcon :code="londonWeather.weatherCode" :is-day="londonWeather.isDay" :size="16" />{{ getWeather(londonWeather.weatherCode, londonWeather.isDay).label }}</template>
               </p>
             </div>
-            <span class="text-[3.5rem] text-white font-bold">
+            <span class="text-[2.75rem] sm:text-[3.5rem] text-white font-bold">
               <i v-if="loading" class="pi pi-spin pi-spinner text-[1rem] text-white mr-8"></i>
               {{ londonWeather?.temperature }}<span v-if="londonWeather">°</span>
             </span>

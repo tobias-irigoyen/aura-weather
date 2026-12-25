@@ -1,8 +1,8 @@
 <template>
   <section class="mt-6">
-    <h2 class="text-[3.5rem] font-black">Favorites</h2>
+    <h2 class="text-[clamp(2.25rem,7vw,3.5rem)] leading-tight font-black">Favorites</h2>
 
-    <p class="text-[var(--dark-grey)] max-w-[33%]">
+    <p class="text-[var(--dark-grey)] max-w-xl">
       Your curated list of atmospheric observers. Monitor the pulse of the world
       from your most loved locations.
     </p>
@@ -14,7 +14,7 @@
       <button class="text-[var(--dark-blue)] font-semibold underline cursor-pointer" @click="load">Try again</button>
     </p>
     <div
-      class="flex flex-wrap justify-start items-stretch w-full gap-10 mt-8"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6 2xl:gap-8 mt-8"
       v-if="!loading"
     >
       <FavoriteCard

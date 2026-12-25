@@ -1,17 +1,17 @@
 <template>
   <article
-    class="bg-white w-[25%] rounded-[40px] px-10 py-8 flex justify-between items-between gap-4"
+    class="bg-white w-full min-w-0 min-h-[17rem] rounded-[40px] p-6 sm:p-8 2xl:px-10 flex justify-between gap-4"
   >
-    <div class="flex flex-col">
+    <div class="flex flex-col min-w-0">
       <header class="flex items-center gap-4">
         <div class="flex flex-col items-start justify-start">
-        <h2 class="font-black text-[1.25rem] text-black">
+        <h2 class="font-black text-[1.25rem] text-black wrap-anywhere">
           {{ city }}
         </h2>
         <h3 class="text-[.875rem] text-[var(--ultra-dark-grey)]">
           {{ country }}
         </h3>
-        <span class="text-[3.75rem] text-[var(--dark-blue)] font-black mt-14">
+        <span class="text-[3rem] xl:text-[3.75rem] leading-tight text-[var(--dark-blue)] font-black mt-8 mb-4">
           {{ temperature }}°
         </span>
         </div>
@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <div class="testing flex flex-col justify-between items-end">
+    <div class="flex flex-col justify-between items-end shrink-0">
         <div @click="toggleModal">
           <i class="pi pi-trash text-black text-[1.25rem] cursor-pointer hover:text-[var(--dark-red)]"></i>
         </div>
@@ -32,8 +32,7 @@
         <WeatherIcon
           :code="weatherCode"
           :is-day="isDay"
-          :size="80"
-          class="text-[var(--ultra-light-blue)]"
+          class="size-16 xl:size-20 text-[var(--ultra-light-blue)]"
         />
         </div>
     </div>

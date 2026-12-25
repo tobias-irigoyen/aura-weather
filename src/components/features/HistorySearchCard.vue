@@ -1,16 +1,16 @@
 <template>
   <article
-    class="relative flex justify-between items-center gap-3 sm:gap-4 bg-white py-4 px-4 sm:px-6 rounded-[40px] border-2 border-transparent hover:border-[var(--light-blue)] focus-within:border-[var(--light-blue)] transition-colors duration-200"
+    class="relative flex flex-wrap sm:flex-nowrap justify-between items-center gap-3 sm:gap-4 bg-white py-4 px-4 sm:px-6 rounded-[40px] border-2 border-transparent hover:border-[var(--light-blue)] focus-within:border-[var(--light-blue)] transition-colors duration-200"
   >
-    <div class="flex gap-3 sm:gap-5 items-center min-w-0">
-      <div class="flex justify-center items-center shrink-0 rounded-full bg-[var(--ultra-light-blue)] w-[52px] h-[52px] text-[var(--dark-blue)]">
+    <div class="flex gap-3 sm:gap-5 items-center w-full sm:w-auto min-w-0">
+      <div class="flex justify-center items-center shrink-0 rounded-full bg-[var(--ultra-light-blue)] size-10 sm:size-[3.25rem] text-[var(--dark-blue)]">
         <i v-if="loading" class="pi pi-spin pi-spinner text-[1rem]"></i>
         <WeatherIcon v-else-if="weather" :code="weather.weatherCode" :is-day="weather.isDay" :size="28" />
         <i v-else class="pi pi-map-marker text-[1.25rem]"></i>
       </div>
 
       <div class="min-w-0">
-        <h4 class="font-bold text-[1.25rem] leading-tight mb-1">
+        <h4 class="font-bold text-[1.125rem] sm:text-[1.25rem] leading-tight mb-1 wrap-anywhere">
           <!-- El enlace se estira sobre toda la tarjeta; los botones quedan por encima -->
           <router-link
             :to="{ name: 'details', params: { slug: toSlug(city) } }"
@@ -23,13 +23,13 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+    <div class="flex items-center justify-end gap-3 sm:gap-4 w-full sm:w-auto pl-[3.25rem] sm:pl-0 shrink-0">
       <template v-if="weather">
         <span class="hidden md:block rounded-full bg-[var(--light-blue)] text-[var(--dark-blue)] font-bold px-5 py-1">
           {{ getWeather(weather.weatherCode, weather.isDay).label }}
         </span>
         <!-- "Now" aclara que es el clima actual y no el del momento de la búsqueda -->
-        <div class="flex flex-col items-end sm:min-w-[84px] sm:mr-4">
+        <div class="flex items-baseline sm:items-end sm:flex-col gap-2 sm:gap-0 mr-auto sm:min-w-[84px] sm:mr-4">
           <span class="uppercase tracking-[1px] text-[.75rem] font-semibold text-[var(--dark-grey)] leading-none">Now</span>
           <span class="text-[1.5rem] sm:text-[1.75rem] font-black text-[var(--dark-blue)] leading-tight">{{ weather.temperature }}°</span>
         </div>

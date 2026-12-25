@@ -1,15 +1,15 @@
 <template>
   <div>
-    <div class="flex justify-between items-center">
-      <h2 class="font-bold text-[1.25rem] mb-6">Recent Searches</h2>
-      <button class="--hovered-btn text-[var(--dark-blue)] text-[1rem] font-semibold" @click="toggleModal">Clear all</button>
+    <div class="flex justify-between items-center gap-4 mb-6">
+      <h2 class="font-bold text-[1.25rem]">Recent Searches</h2>
+      <button class="--hovered-btn shrink-0 text-[var(--dark-blue)] text-[1rem] font-semibold" @click="toggleModal">Clear all</button>
     </div>
     
-    <div class="flex gap-4 flex-wrap">
+    <div class="flex gap-3 sm:gap-4 flex-wrap">
       <div
         v-for="item in searches" 
         :key="item.city" 
-        class=" city-pill flex gap-2 items-center justify-center rounded-full bg-[var(--light-grey)] max-w-max px-[24px] py-[12px] hover:bg-[var(--red)] cursor-pointer"
+        class=" city-pill flex gap-2 items-center justify-center rounded-full bg-[var(--light-grey)] max-w-full px-5 sm:px-[24px] py-[12px] hover:bg-[var(--red)] cursor-pointer"
         @click="selectCity(item.city)"
       >
         <span class="leading-none font-semibold text-[var(--ultra-dark-grey)] text-[1.125rem]">{{ item.city }}</span>

@@ -1,78 +1,26 @@
 <template>
   <header class="bg-[#FBFBFC]">
-    <nav class="container mx-auto text-white relative z-50">
-      <!-- Top bar -->
-      <div class="menu-container flex items-center justify-between px-4 py-3">
-        <!-- Logo -->
-        <div class="text-[1.5rem] font-black text-[var(--dark-blue)]">
-          <router-link :to="{ name: 'home' }"> AuraWeather </router-link>
-        </div>
+    <nav
+      aria-label="Main"
+      class="container mx-auto flex items-center justify-center lg:justify-between px-4 sm:px-6 lg:px-8 py-3"
+    >
+      <router-link :to="{ name: 'home' }" class="text-[1.5rem] font-black text-[var(--dark-blue)]">AuraWeather</router-link>
 
-        <!-- Desktop -->
-        <ul class="hidden md:flex gap-8">
-          <li v-for="link in links" :key="link">
-            <router-link
-              active-class="!border-b-3 !border-[var(--dark-blue)] pb-1 text-[var(--primary-color)] !font-black"
-              class="--hovered-btn text-[var(--dark-grey)] !font-semibold"
-              :to="{ name: link.toLowerCase() }"
-              >{{ link }}</router-link
-            >
-          </li>
-        </ul>
-
-        <button class="text-2xl md:hidden" @click="handleToggle">
-          <i
-            class="text-[var(--dark-grey)]"
-            :class="menuIsOpen ? 'pi pi-times' : 'pi pi-bars'"
-          ></i>
-        </button>
-      </div>
-
-      <!-- Mobile Menu -->
-      <div
-        v-show="menuIsOpen"
-        class="md:hidden bg-gray-800 absolute left-0 right-0 mx-auto"
-      >
-        <ul class="flex flex-col px-4 py-3 gap-3">
-          <li v-for="link in links" :key="link">
-            <router-link
-              :to="{ name: link.toLowerCase() }"
-              class="block py-2 w-full text-left hover:text-gray-300"
-              @click="menuIsOpen = false"
-            >
-              {{ link }}
-            </router-link>
-          </li>
-        </ul>
-      </div>
+      <!-- En celulares y tablets, las secciones están en BottomNav -->
+      <ul class="hidden lg:flex gap-8">
+        <li v-for="link in links" :key="link">
+          <router-link
+            active-class="!border-b-3 !border-[var(--dark-blue)] pb-1 text-[var(--primary-color)] !font-black"
+            class="--hovered-btn text-[var(--dark-grey)] !font-semibold"
+            :to="{ name: link.toLowerCase() }"
+            >{{ link }}</router-link
+          >
+        </li>
+      </ul>
     </nav>
   </header>
 </template>
 
-<script setup>
-import { ref } from "vue";
-
-const menuIsOpen = ref(false);
+<script setup lang="ts">
 const links = ["Home", "Favorites", "History"];
-
-let locked = false;
-
-const handleToggle = () => {
-  if (locked) return;
-
-  locked = true;
-  menuIsOpen.value = !menuIsOpen.value;
-
-  requestAnimationFrame(() => {
-    locked = false;
-  });
-};
 </script>
-
-<style lang="scss" scoped>
-@media all and (max-width: 768px) {
-  .menu-container {
-    flex-direction: row-reverse;
-  }
-}
-</style>

@@ -1,9 +1,9 @@
 <template>
-  <footer class="bg-[var(--mega-dark-blue)] text-white text-center py-8 mt-10">
-    <div class="container mx-auto flex flex-col justify-stert items-center gap-12">
+  <footer class="bg-[var(--mega-dark-blue)] text-white text-center pt-8 pb-32 lg:pb-8 mt-10">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-stert items-center gap-12">
       <div class="mb-4">
         <h3 class="sr-only uppercase text-[var(--light-blue)] font-bold mb-4">Navigation</h3>
-        <ul class="flex items-center justify-center gap-10">
+        <ul class="flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-10 gap-y-4">
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'home' }">Home</router-link></li>
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'favorites' }">Favorites</router-link></li>
           <li><router-link class="text-white border-transparent border-b-3 pb-1 hover:!border-white" :to="{ name: 'history' }">History</router-link></li>

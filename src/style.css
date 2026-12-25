@@ -29,6 +29,11 @@
 
 }
 
+/* Desde 1920px todo crece en proporción a la pantalla, para que no quede chico en monitores 2K y 4K */
+html {
+    font-size: clamp(100%, 0.8333vw, 200%);
+}
+
 body {
     background-color: var(--white);
     font-family: "Manrope", sans-serif;

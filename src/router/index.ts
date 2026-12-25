@@ -1,6 +1,7 @@
 import {
   createRouter,
   createWebHistory,
+  START_LOCATION,
   type RouteRecordRaw,
 } from "vue-router";
 
@@ -18,8 +19,10 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  // Cada página se abre desde arriba. Al volver atrás o adelante, se recupera la posición anterior
-  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
+  // Cada página se abre desde arriba, también al actualizar (START_LOCATION: la app recién carga).
+  // Solo al volver atrás o adelante se recupera la posición anterior
+  scrollBehavior: (_to, from, savedPosition) =>
+    from !== START_LOCATION && savedPosition ? savedPosition : { top: 0 },
 });
 
 export default router;
