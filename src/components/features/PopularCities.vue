@@ -3,8 +3,8 @@
     <h2 class="font-black text-[1.875rem]">Popular Cities</h2>
   </div>
   <div class="w-full grid grid-cols-2 gap-6 mx-auto py-6">
-    <div class="row-span-2 rounded-3xl overflow-hidden relative">
-      <img :src="parisImg" class="w-full h-full object-cover" />
+    <router-link :to="{ name: 'details', params: { slug: 'paris' } }" class="group row-span-2 rounded-3xl overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+      <img :src="parisImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
       <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
         <div class="flex justify-between items-center w-full">
           <div>
@@ -27,12 +27,12 @@
             >
         </div>
       </div>
-    </div>
+    </router-link>
 
     <div class="flex flex-col gap-6">
       <div class="grid grid-cols-2 gap-6">
-        <div class="h-[92px] rounded-full overflow-hidden relative">
-          <img :src="dubaiImg" class="w-full h-full object-cover" />
+        <router-link :to="{ name: 'details', params: { slug: 'dubai' } }" class="group h-[92px] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+          <img :src="dubaiImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">Dubai</h3>
             <span class="text-white text-[1.125rem] font-semibold">
@@ -42,9 +42,9 @@
               </span
             >
           </div>
-        </div>
-        <div class="h-[92px] rounded-full overflow-hidden relative">
-          <img :src="kyotoImg" class="w-full h-full object-cover" />
+        </router-link>
+        <router-link :to="{ name: 'details', params: { slug: 'kyoto' } }" class="group h-[92px] rounded-full overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+          <img :src="kyotoImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
           <div class="py-2 px-6 bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent absolute top-0 left-0 ml-0 mr-0 w-full h-full">
             <h3 class="text-white text-[1.5rem] font-bold">Kyoto</h3>
             <span class="text-white text-[1.125rem] font-semibold">
@@ -54,11 +54,11 @@
               </span
             >
           </div>
-        </div>
+        </router-link>
       </div>
 
-      <div class="h-[192px] rounded-[60px] overflow-hidden relative">
-        <img :src="londonImg" class="w-full h-full object-cover" />
+      <router-link :to="{ name: 'details', params: { slug: 'london' } }" class="group h-[192px] rounded-[60px] overflow-hidden relative focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[var(--dark-blue)]">
+        <img :src="londonImg" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
         <div class="bg-gradient-to-t from-black/80 via-black/30 via-40% to-transparent p-4 flex flex-col justify-end items-end h-full absolute top-0 left-0 ml-0 mr-0 w-full">
           <div class="flex justify-between items-center w-full">
             <div>
@@ -75,7 +75,7 @@
             </span>
           </div>
         </div>
-      </div>
+      </router-link>
     </div>
   </div>
 </template>

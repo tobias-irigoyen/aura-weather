@@ -5,9 +5,9 @@ import {
   CloudLightning,
   CloudMoon,
   CloudRain,
-  CloudSnow,
   CloudSun,
   Moon,
+  Snowflake,
   Sun,
 } from "@lucide/vue";
 import type { Component } from "vue";
@@ -19,8 +19,8 @@ const freezingDrizzle: Weather = { label: "Freezing drizzle", icon: CloudDrizzle
 const rain: Weather = { label: "Rain", icon: CloudRain };
 const freezingRain: Weather = { label: "Freezing rain", icon: CloudRain };
 const showers: Weather = { label: "Showers", icon: CloudRain };
-const snow: Weather = { label: "Snow", icon: CloudSnow };
-const snowShowers: Weather = { label: "Snow showers", icon: CloudSnow };
+const snow: Weather = { label: "Snow", icon: Snowflake };
+const snowShowers: Weather = { label: "Snow showers", icon: Snowflake };
 const thunderstorm: Weather = { label: "Thunderstorm", icon: CloudLightning };
 const hailstorm: Weather = { label: "Storm with hail", icon: CloudLightning };
 
@@ -44,7 +44,7 @@ const weatherByCode: Record<number, Weather> = {
   67: freezingRain,
   71: snow,
   73: snow,
-  75: { label: "Heavy snow", icon: CloudSnow },
+  75: { label: "Heavy snow", icon: Snowflake },
   77: snow,
   80: showers,
   81: showers,

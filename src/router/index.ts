@@ -18,6 +18,8 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // Cada página se abre desde arriba. Al volver atrás o adelante, se recupera la posición anterior
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
 });
 
 export default router;
